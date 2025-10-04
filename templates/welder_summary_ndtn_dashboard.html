@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">NDT Percentage</h2>
+
+    <form method="get" class="mb-4">
+        <label for="project" class="form-label">Select Project:</label>
+        <select name="project_id" id="project" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Select Project --</option>
+            {% for project in projects %}
+                <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>
+                    {{ project.pjno }} - {{ project.pjname }}
+                </option>
+            {% endfor %}
+        </select>
+        {% if selected_project_id %}
+        <label for="lineclass" class="form-label mt-2">Select Lineclass:</label>
+        <select name="lineclass" id="lineclass" class="form-select" onchange="this.form.submit()">
+            <option value="">-- All Lineclass --</option>
+            {% for lc in lineclasses %}
+                <option value="{{ lc }}" {% if lc == selected_lineclass %}selected{% endif %}>{{ lc }}</option>
+            {% endfor %}
+        </select>
+        {% endif %}
+    </form>
+
+    {% if selected_project_id %}
+        {% if selected_lineclass %}
+            {% regroup welder_summary by lineclass as lineclass_list %}
+            {% for group in lineclass_list %}
+                {% if group.grouper == selected_lineclass %}
+                    {% regroup group.list by welder_no as welder_list %}
+                    {% for w in welder_list %}
+                        {% regroup w.list by ndt_method as method_list %}
+                        {% for m in method_list %}
+                            <h5 class="mt-3 text-dark welder-header"
+                                data-joint="{{ w.list.0.joint_count_shop }}"
+                                data-field="{{ w.list.0.joint_count_field }}"
+                                data-percent="{{ m.list.0.percent|default:0 }}"
+                                id="welder-{{ forloop.parentloop.counter }}-{{ forloop.counter }}">
+                                Welder No: <span class="welder-no">{{ w.grouper }}</span> |   
+                                <span class="text-success">
+                                SHOP: {{ w.list.0.joint_count_shop }} | FIELD: <span class="welder-field">{{ w.list.0.joint_count_field }}</span>
+                                |  <span class="text-primary">Inspection Document No: {{ insrq_no }}</span>
+                            </span>
+                            </h5>
+                            <style> 
+                            .blink-red {
+                                color: #dc3545 !important;
+                                animation: blink-red 1s steps(2, start) infinite;
+                            }
+                            @keyframes blink-red {
+                                to { visibility: hidden; }
+                            }
+                            </style>
+                            <h6 class="mt-2 text-secondary">
+                                <span class="blink text-danger">{{ m.grouper }}</span>
+                                {% if m.list.0.percent %} ||
+                                    <span class="blink text-danger">{{ m.list.0.percent }}%</span>
+                                {% endif %}
+                            </h6>
+                            <table class="table table-bordered table-striped mb-4">
+                                <thead class="table-primary">
+                                    <tr>
+                                        <th>Weld Location</th>
+                                        <th>Total NDT</th>
+                                        <th>NDT Passed</th>
+                                        <th>NDT Failed</th>
+                                        <th>NDT Pending</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in m.list %}
+                                    <tr>
+                                        <td>{{ item.weld_location }}</td>
+                                        <td class="total-welds">{{ item.total_welds }}</td>
+                                        <td class="text-success">{{ item.ndt_passed }}</td>
+                                        <td class="text-danger">{{ item.ndt_failed }}</td>
+                                        <td class="text-warning">{{ item.ndt_pending }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">No data available.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endfor %}
+                    {% endfor %}
+                {% endif %}
+            {% endfor %}
+        {% else %}
+            <div class="alert alert-warning text-center mt-5">
+                Please select a lineclass to view summary data.
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="alert alert-info text-center mt-5">
+            Please select a project to view summary data.
+        </div>
+    {% endif %}
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.welder-header').forEach(function(header) {
+        var joint = parseFloat(header.dataset.joint) || 0;
+        var field = parseFloat(header.dataset.field) || 0;
+        var percent = parseFloat(header.dataset.percent) || 0;
+        var expectedShop = joint * percent / 100;
+        var expectedField = field * percent / 100;
+
+        // หา table ที่อยู่ถัดจาก header (ข้าม style/h6 อื่นๆ)
+        var el = header;
+        var table = null;
+        while (el && !table) {
+            el = el.nextElementSibling;
+            if (el && el.tagName === "TABLE") {
+                table = el;
+            }
+        }
+        if (table) {
+            var totalWeldCell = table.querySelector('.total-welds');
+            if (totalWeldCell) {
+                var total = parseFloat(totalWeldCell.textContent) || 0;
+                var welderNo = header.querySelector('.welder-no');
+                // SHOP หรือ FIELD เกินจำนวน ให้ welder no กระพริบ
+                if ((expectedShop > total || expectedField > total) && welderNo) {
+                    welderNo.classList.add('blink-red');
+                }
+                // ถ้าอยากให้ field กระพริบด้วย ให้ใช้โค้ดนี้เพิ่ม:
+                // if (expectedField > total) {
+                //     var welderField = header.querySelector('.welder-field');
+                //     if (welderField) {
+                //         welderField.classList.add('blink-red');
+                //     }
+                // }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

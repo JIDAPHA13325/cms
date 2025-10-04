@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .errorlist {
+        color: red;
+        font-weight: normal;
+    }
+</style> 
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-header" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+            <h5 class="card-title mb-0">{% if form.instance.pk %}EDIT WELDING INFORMATION{% else %}WELDING INFORMATON{% endif %}</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" id="weld-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+                <div class="row">
+                    <!-- ซ้าย-ขวา: 2 คอลัมน์ -->
+                    <div class="col-md-6">
+                        <!-- Drawing Info (ซ่อน) -->
+                        <div class="mb-3" style="display: none;">
+                            <label class="form-label">Drawing Number</label>
+                            {{ form.dwgno }}
+                        </div>
+                        <!-- Spool Info (ซ่อน) -->
+                        <div class="mb-3" style="display: none;">
+                            <label class="form-label">Spool Number</label>
+                            {{ form.spoolno }}
+                        </div>
+                        <!-- Joint Info (ซ่อน) -->
+                        <div class="mb-3" style="display: none;">
+                            <label class="form-label">Joint Number</label>
+                            {{ form.jointno }}
+                        </div>
+                        <!-- Welder No1 --> 
+                        <div class="mb-3">
+                            <label class="form-label">Welder Number1</label>
+                            {% if form.instance.dwgno and form.instance.dwgno.pjno.status != 'approved' %}
+                                <input type="text" class="form-control" value="Project not approved" disabled>
+                            {% else %}
+                                {{ form.welder_no1 }}
+                            {% endif %}
+                        </div>
+                        <!-- Welder No2 -->
+                        <div class="mb-3">
+                            <label class="form-label">Welder Number2</label>
+                            {% if form.instance.dwgno and form.instance.dwgno.pjno.status != 'approved' %}
+                                <input type="text" class="form-control" value="Project not approved" disabled>
+                            {% else %}
+                                {{ form.welder_no2 }}
+                            {% endif %}
+                        </div>
+                        <!-- Welder No3 -->
+                        <div class="mb-3">
+                            <label class="form-label">Welder Number3</label>
+                            {% if form.instance.dwgno and form.instance.dwgno.pjno.status != 'approved' %}
+                                <input type="text" class="form-control" value="Project not approved" disabled>
+                            {% else %}
+                                {{ form.welder_no3 }}
+                            {% endif %}
+                        </div>
+                        <!-- Welder No4 -->
+                        <div class="mb-3">
+                            <label class="form-label">Welder Number4</label>
+                            {% if form.instance.dwgno and form.instance.dwgno.pjno.status != 'approved' %}
+                                <input type="text" class="form-control" value="Project not approved" disabled>
+                            {% else %}
+                                {{ form.welder_no4 }}
+                            {% endif %}
+                        </div>
+                        <!-- Welding Date -->
+                        <div class="mb-3">
+                            <label class="form-label">Welding Date</label>
+                            {{ form.welding_date }}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <!-- Degree Of Welder No 1 -->
+                        <div class="mb-3">
+                            <label class="form-label">Degree Of Welder No 1</label>
+                            {{ form.deg_of_weld1.errors }}
+                            {{ form.deg_of_weld1 }}
+                        </div>
+                        <!-- Degree Of Welder No 2 -->
+                        <div class="mb-3">
+                            <label class="form-label">Degree Of Welder No 2</label>
+                            {{ form.deg_of_weld2.errors }}
+                            {{ form.deg_of_weld2 }}
+                        </div>
+                        <!-- Degree Of Welder No 3 -->
+                        <div class="mb-3">
+                            <label class="form-label">Degree Of Welder No 3</label>
+                            {{ form.deg_of_weld3.errors }}
+                            {{ form.deg_of_weld3 }}
+                        </div>
+                        <!-- Degree Of Welder No 4 -->
+                        <div class="mb-3">
+                            <label class="form-label">Degree Of Welder No 4</label>
+                            {{ form.deg_of_weld4.errors }}
+                            {{ form.deg_of_weld4 }}
+                        </div>
+                        <!-- VT Date -->
+                        <div class="mb-3">
+                            <label class="form-label">VT Date</label>
+                            {{ form.welding_VTdate }}
+                        </div>
+                        <!-- Weld Status (ซ่อน) -->
+                        <div class="mb-3" style="display: none;">
+                            <label class="form-label">Weld Status</label>
+                            {{ form.weld_sts }}
+                        </div>
+                    </div>
+                </div>
+                <!-- Buttons -->
+                <div class="card-footer bg-transparent text-end mt-4">
+                    <button type="submit" class="btn btn-outline-primary me-2">Save</button>
+                    <a href="{% url 'weldinfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // กำหนดคู่ของฟิลด์ที่ต้องกรอกพร้อมกัน (Welder + Degree)
+    const fieldPairs = [
+        ['id_welder_no1', 'id_deg_of_weld1'],
+        ['id_welder_no2', 'id_deg_of_weld2'],
+        ['id_welder_no3', 'id_deg_of_weld3'],
+        ['id_welder_no4', 'id_deg_of_weld4']
+    ];
+
+    // เก็บอ้างอิง DOM elements
+    const fieldElements = fieldPairs.map(pair => ({
+        welder: document.getElementById(pair[0]),
+        degree: document.getElementById(pair[1])
+    })).filter(pair => pair.welder && pair.degree);
+
+    // ปิดการใช้งานฟิลด์ทั้งหมด ยกเว้นคู่แรก
+    fieldElements.forEach((pair, index) => {
+        if (index > 0) {
+            pair.welder.disabled = true;
+            pair.degree.disabled = true;
+        }
+    });
+
+    // สำหรับแต่ละคู่ของฟิลด์
+    fieldElements.forEach((currentPair, currentIndex) => {
+        // เมื่อกรอก Welder Number
+        currentPair.welder.addEventListener('input', function() {
+            if (this.value.trim()) {
+                // ถ้ากรอก Welder แล้ว ให้เปิด Degree field
+                currentPair.degree.disabled = false;
+                currentPair.degree.required = true;
+            } else {
+                // ถ้าลบ Welder ให้ปิด Degree และคู่ถัดไป
+                currentPair.degree.disabled = true;
+                currentPair.degree.required = false;
+                currentPair.degree.value = '';
+                
+                // ปิดและเคลียร์คู่ถัดไปทั้งหมด
+                for (let i = currentIndex + 1; i < fieldElements.length; i++) {
+                    fieldElements[i].welder.disabled = true;
+                    fieldElements[i].degree.disabled = true;
+                    fieldElements[i].welder.required = false;
+                    fieldElements[i].degree.required = false;
+                    fieldElements[i].welder.value = '';
+                    fieldElements[i].degree.value = '';
+                }
+            }
+        });
+
+        // เมื่อกรอก Degree
+        currentPair.degree.addEventListener('input', function() {
+            if (this.value.trim() && currentPair.welder.value.trim()) {
+                // ถ้ากรอกครบทั้งคู่แล้ว ให้เปิดคู่ถัดไป
+                if (currentIndex < fieldElements.length - 1) {
+                    fieldElements[currentIndex + 1].welder.disabled = false;
+                }
+            } else if (!this.value.trim()) {
+                // ถ้าลบ Degree ให้ปิดคู่ถัดไป
+                for (let i = currentIndex + 1; i < fieldElements.length; i++) {
+                    fieldElements[i].welder.disabled = true;
+                    fieldElements[i].degree.disabled = true;
+                    fieldElements[i].welder.required = false;
+                    fieldElements[i].degree.required = false;
+                    fieldElements[i].welder.value = '';
+                    fieldElements[i].degree.value = '';
+                }
+            }
+        });
+
+        // ตรวจสอบเมื่อพยายามกรอก Degree โดยยังไม่ได้กรอก Welder
+        currentPair.degree.addEventListener('focus', function() {
+            if (!currentPair.welder.value.trim()) {
+                alert('Please enter Welder Number first');
+                this.blur();
+            }
+        });
+
+        // ตรวจสอบเมื่อพยายามกรอก Welder โดยยังไม่ได้กรอกคู่ก่อนหน้าให้ครบ
+        if (currentIndex > 0) {
+            currentPair.welder.addEventListener('focus', function() {
+                const previousPair = fieldElements[currentIndex - 1];
+                if (!previousPair.welder.value.trim() || !previousPair.degree.value.trim()) {
+                    alert('Please complete the previous Welder and Degree fields first');
+                    this.blur();
+                }
+            });
+        }
+    });
+
+    // ตรวจสอบก่อน submit form
+    document.getElementById('weld-form').addEventListener('submit', function(e) {
+        let isValid = true;
+        let errorMessage = '';
+
+        fieldElements.forEach((pair, index) => {
+            const welderValue = pair.welder.value.trim();
+            const degreeValue = pair.degree.value.trim();
+
+            // ถ้ามี Welder แต่ไม่มี Degree
+            if (welderValue && !degreeValue) {
+                isValid = false;
+                errorMessage += `Please enter Degree Of Welder No ${index + 1}\n`;
+            }
+            // ถ้ามี Degree แต่ไม่มี Welder
+            else if (!welderValue && degreeValue) {
+                isValid = false;
+                errorMessage += `Please enter Welder Number ${index + 1}\n`;
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault();
+            alert(errorMessage);
+        }
+    });
+});
+</script>
+{% endblock %}

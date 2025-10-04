@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header text-center" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+            <h5 class="card-title mb-0">{% if form.instance.pk %}EDIT{% else %}ADD{% endif %} NDT INFORMATION</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <!-- Drawing Info -->
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.dwgno.id_for_label }}" class="form-label">Drawing No</label>
+                    {{ form.dwgno }}
+                    {% if form.dwgno.errors %}
+                    <div class="alert alert-danger">{{ form.dwgno.errors }}</div>
+                    {% endif %}
+                </div>
+                <!-- Spool Info -->
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.spoolno.id_for_label }}" class="form-label">Spool No</label>
+                    {{ form.spoolno }}
+                    {% if form.spoolno.errors %}
+                    <div class="alert alert-danger">{{ form.spoolno.errors }}</div>
+                    {% endif %}
+                </div>
+                <!-- Joint Info -->
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.jointno.id_for_label }}" class="form-label">Joint No</label>
+                    {{ form.jointno }}
+                    {% if form.jointno.errors %}
+                    <div class="alert alert-danger">{{ form.jointno.errors }}</div>
+                    {% endif %}
+                </div>
+                <!-- Welder Info -->
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.welder_no1.id_for_label }}" class="form-label">Welder No1</label>
+                    {{ form.welder_no1 }}
+                    {% if form.welder_no1.errors %}
+                    <div class="alert alert-danger">{{ form.welder_no1.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.welder_no2.id_for_label }}" class="form-label">Welder No2</label>
+                    {{ form.welder_no2 }}
+                    {% if form.welder_no2.errors %}
+                    <div class="alert alert-danger">{{ form.welder_no2.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.welder_no3.id_for_label }}" class="form-label">Welder No3</label>
+                    {{ form.welder_no3 }}
+                    {% if form.welder_no3.errors %}
+                    <div class="alert alert-danger">{{ form.welder_no3.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.welder_no4.id_for_label }}" class="form-label">Welder No4</label>
+                    {{ form.welder_no4 }}
+                    {% if form.welder_no4.errors %}
+                    <div class="alert alert-danger">{{ form.welder_no4.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.deg_of_weld1.id_for_label }}" class="form-label">Deg of welder 1</label>
+                    {{ form.deg_of_weld1 }}
+                    {% if form.deg_of_weld1.errors %}
+                    <div class="alert alert-danger">{{ form.deg_of_weld1.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.deg_of_weld2.id_for_label }}" class="form-label">Deg of welder 2</label>
+                    {{ form.deg_of_weld2 }}
+                    {% if form.deg_of_weld2.errors %}
+                    <div class="alert alert-danger">{{ form.deg_of_weld2.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.deg_of_weld3.id_for_label }}" class="form-label">Deg of welder 3</label>
+                    {{ form.deg_of_weld3 }}
+                    {% if form.deg_of_weld3.errors %}
+                    <div class="alert alert-danger">{{ form.deg_of_weld3.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" style="display: none;">
+                    <label for="{{ form.deg_of_weld4.id_for_label }}" class="form-label">Deg of welder 4</label>
+                    {{ form.deg_of_weld4 }}
+                    {% if form.deg_of_weld4.errors %}
+                    <div class="alert alert-danger">{{ form.deg_of_weld4.errors }}</div>
+                    {% endif %}
+                </div>
+                <!-- NDT Method -->
+                <div class="mb-3">
+                    <label for="{{ form.ndt_method.id_for_label }}" class="form-label">NDT Method</label>
+                    {{ form.ndt_method }}
+                    {% if form.ndt_method.errors %}
+                        <div class="alert alert-danger">{{ form.ndt_method.errors }}</div>
+                    {% endif %}
+                    {% if duplicate_ndt_method %}
+                        <div class="alert alert-danger">NDT Method นี้มีอยู่แล้วในระบบ</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" id="ph-detail-group" style="display:none;">
+                    <label for="{{ form.ph_detail.id_for_label }}" class="form-label">PREH-PWHT</label>
+                    {{ form.ph_detail }}
+                    {% if form.ph_detail.errors %}
+                    <div class="alert alert-danger">{{ form.ph_detail.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3" id="ph-ndt-sts-group" style="display:none;">
+                    <label for="{{ form.ph_ndt_sts.id_for_label }}" class="form-label">PH Status</label>
+                    {{ form.ph_ndt_sts }}
+                    {% if form.ph_ndt_sts.errors %}
+                    <div class="alert alert-danger">{{ form.ph_ndt_sts.errors }}</div>
+                    {% endif %}
+                </div>
+                <!-- NDT jnt_cond -->
+                <div class="mb-3">
+                    <label for="{{ form.jnt_cond.id_for_label }}" class="form-label">Joint Condition</label>
+                    {{ form.jnt_cond }}
+                    {% if form.jnt_cond.errors %}
+                    <div class="alert alert-danger">{{ form.jnt_cond.errors }}</div>
+                    {% endif %}
+                </div>
+                <!-- NDT Result -->
+                <div class="mb-3"style="display: none;">
+                    <label for="{{ form.ndt_result.id_for_label }}" class="form-label">NDT Result</label>
+                    {{ form.ndt_result }}
+                    {% if form.ndt_result.errors %}
+                    <div class="alert alert-danger">{{ form.ndt_result.errors }}</div>
+                    {% endif %}
+                </div>
+                <!-- NDT Date -->
+                <div class="mb-3">
+                    <label for="{{ form.ndt_date.id_for_label }}" class="form-label">NDT Date</label>
+                    {{ form.ndt_date }}
+                    {% if form.ndt_date.errors %}
+                    <div class="alert alert-danger">{{ form.ndt_date.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.wd_pur.id_for_label }}" class="form-label">Welder Reqest Status</label>
+                    {{ form.wd_pur }}
+                    {% if form.wd_pur.errors %}  
+                    <div class="alert alert-danger">{{ form.wd_pur.errors }}</div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="{{ form.ndt_rq_sts.id_for_label }}" class="form-label">NDT Request Status</label>
+                    {{ form.ndt_rq_sts }}
+                    {% if form.ndt_rq_sts.errors %}
+                    
+                    <div class="alert alert-danger">{{ form.ndt_rq_sts.errors }}</div>
+                    {% endif %}
+                </div> 
+                <!-- NDT Additional Purpose -->
+                <div class="mb-3">
+                    <label for="{{ form.ndt_addpurpose.id_for_label }}" class="form-label">Additional Purpose of NDT</label>
+                    {{ form.ndt_addpurpose }}
+                    {% if form.ndt_addpurpose.errors %}
+                    <div class="alert alert-danger">{{ form.ndt_addpurpose.errors }}</div>
+                    {% endif %}
+                </div>
+                <!-- ปุ่มกด -->
+                <div class="card-footer bg-transparent mt-4">
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="submit" class="btn btn-outline-primary">
+                            Save
+                        </button>
+                        <a href="{% url 'ndtinfo_list' %}" class="btn btn-outline-secondary">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ndtMethod = document.getElementById('id_ndt_method');
+    const ndtRqSts = document.getElementById('id_ndt_rq_sts');
+
+    function autoFillNdtRqSts() {
+        if (ndtMethod && ndtRqSts) {
+            const selectedText = ndtMethod.options[ndtMethod.selectedIndex].text.trim();
+            // เพิ่ม RT-RS ในเงื่อนไข
+            if (
+                ndtMethod.value === '1' ||
+                selectedText === 'RT' ||
+                selectedText === 'RT-RS'
+            ) {
+                ndtRqSts.value = 'Shooting';
+            } else {
+                ndtRqSts.value = 'Requesting';
+            }
+        }
+    }
+
+    ndtMethod.addEventListener('change', autoFillNdtRqSts);
+    autoFillNdtRqSts(); // initial check
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ndtMethod = document.getElementById('id_ndt_method');
+    const phDetailGroup = document.getElementById('ph-detail-group');
+    const phNdtStsGroup = document.getElementById('ph-ndt-sts-group');
+
+    function togglePHFields() {
+        if (!ndtMethod) return;
+        const selectedText = ndtMethod.options[ndtMethod.selectedIndex].text.trim();
+        // ปรับชื่อให้ตรงกับ option จริงใน select ของคุณ
+        if (selectedText === 'PWHT' || selectedText === 'PRE&PWHT') {
+            phDetailGroup.style.display = '';
+            phNdtStsGroup.style.display = '';
+        } else {
+            phDetailGroup.style.display = 'none';
+            phNdtStsGroup.style.display = 'none';
+        }
+    }
+
+    ndtMethod.addEventListener('change', togglePHFields);
+    togglePHFields(); // initial check
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ndtMethod = document.getElementById('id_ndt_method');
+    // รายการ id ของฟิลด์ที่ต้องการ enable/disable
+    const idsToToggle = [
+        'id_ph_detail', 'id_ph_ndt_sts', 'id_jnt_cond', 'id_ndt_result', 'id_ndt_date', 'id_ndt_rq_sts','id_wd_pur','id_ndt_addpurpose'
+    ];
+
+    function toggleFields() {
+        const enable = ndtMethod.value !== '' && ndtMethod.value !== 'Select';
+        idsToToggle.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.disabled = !enable;
+        });
+    }
+
+    // เริ่มต้น disable ทุกช่อง (ยกเว้น ndt_method)
+    toggleFields();
+
+    // เมื่อเลือก ndt_method แล้ว enable ช่องอื่น
+    ndtMethod.addEventListener('change', toggleFields);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Inspection Type{% endblock %}
+{% block content %}
+
+<h2>{{ form.instance.pk|yesno:"Edit Inspection Type,Add Inspection Type" }}</h2>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    
+     <button type="submit" class="btn btn-outline-primary">Save</button>
+        <a href="{% url 'isnpdtype_list' %}" class="btn btn-outline-secondary">Cancel</a>
+</form>
+{% endblock %}

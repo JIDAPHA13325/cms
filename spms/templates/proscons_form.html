@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Meet the Team{% endblock %}
+{% block content %}
+<style>
+    .proscons-form-container {
+        max-width: 800px;
+        margin: 40px auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        padding: 40px 40px;
+    }
+    .proscons-form-container h2 {
+        text-align: center;
+        color: #2c3e50;
+        margin-bottom: 24px;
+        font-weight: 700;
+    }
+    .proscons-form label {
+        font-weight: 600;
+        color: #34495e;
+        margin-top: 12px;
+        display: block;
+    }
+    .proscons-form input[type="text"], .proscons-form textarea {
+        width: 100%;
+        padding: 10px 12px;
+        margin-top: 4px;
+        margin-bottom: 18px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 16px;
+        background: #fafbfc;
+        resize: vertical;
+    }
+    .proscons-form textarea {
+        min-height: 60px;
+    }
+    .proscons-form button {
+        width: 100%;
+        background: #3498db;
+        color: #fff;
+        padding: 12px 0;
+        border: none;
+        border-radius: 6px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .proscons-form button:hover {
+        background: #217dbb;
+    }
+</style>
+<div class="proscons-form-container">
+    <h2>{% if item %}Edit Pros & Cons{% else %}Add Historycal{% endif %}</h2>
+    <form method="post" class="proscons-form">
+        {% csrf_token %}
+        <label for="cei">Construction Experience Impact (CEI):<span style="color:#e74c3c;">*</span></label>
+        <textarea id="cei" name="cei" rows="2">{{ item.cei|default_if_none:'' }}</textarea>
+
+        <label for="cip">Construction Improved Present (CIP):<span style="color:#e74c3c;">*</span></label>
+        <textarea id="cip" name="cip" rows="2">{{ item.cip|default_if_none:'' }}</textarea>
+
+        <label for="pei">Project Experience Impact (PEI):<span style="color:#e74c3c;">*</span></label>
+        <textarea id="pei" name="pei" rows="2">{{ item.pei|default_if_none:'' }}</textarea>
+
+        <label for="remarks">Remarks:</label>
+        <textarea id="remarks" name="remarks" rows="2">{{ item.remarks|default_if_none:'' }}</textarea>
+
+        <button type="submit">{% if item %}Update{% else %}Save{% endif %}</button>
+    </form>
+    <a href="{% url 'proscons_list' %}" style="display:block;text-align:center;margin-top:18px;color:#3498db;font-weight:600;text-decoration:none;">
+        &larr; Back to List
+    </a>
+</div>
+{% endblock %}

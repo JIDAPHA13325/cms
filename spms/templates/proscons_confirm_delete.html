@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Delete Confirmation{% endblock %}
+{% block content %}
+<style>
+    .delete-container {
+        max-width: 420px;
+        margin: 60px auto;
+        background: #181c24;
+        border-radius: 14px;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.18);
+        padding: 36px 32px;
+        color: #fff;
+        text-align: center;
+    }
+    .delete-container h2 {
+        margin-bottom: 18px;
+        color: #ff4d4f;
+        font-weight: 700;
+        font-size: 1.6em;
+    }
+    .delete-container p {
+        margin-bottom: 28px;
+        font-size: 1.1em;
+        color: #e0e0e0;
+    }
+    .delete-btn, .cancel-btn {
+        padding: 10px 28px;
+        border: none;
+        border-radius: 6px;
+        font-size: 1em;
+        font-weight: 600;
+        margin: 0 8px;
+        cursor: pointer;
+        transition: background 0.2s, color 0.2s;
+    }
+    .delete-btn {
+        background: #ff4d4f;
+        color: #fff;
+    }
+    .delete-btn:hover {
+        background: #d9363e;
+    }
+    .cancel-btn {
+        background: #23272f;
+        color: #fff;
+        border: 1px solid #444;
+    }
+    .cancel-btn:hover {
+        background: #353b48;
+    }
+    .delete-icon {
+        font-size: 2.5em;
+        color: #ff4d4f;
+        margin-bottom: 18px;
+    }
+</style>
+<!-- Font Awesome CDN for icon -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<div class="delete-container">
+    <div class="delete-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+    <h2>Delete Record?</h2>
+    <p>Are you sure you want to permanently delete:<br>
+        <strong>{{ item }}</strong> ?
+    </p>
+    <form method="post" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit" class="delete-btn"><i class="fa-solid fa-trash"></i> Delete</button>
+    </form>
+    <a href="{% url 'proscons_list' %}" class="cancel-btn">Cancel</a>
+</div>
+{% endblock %}

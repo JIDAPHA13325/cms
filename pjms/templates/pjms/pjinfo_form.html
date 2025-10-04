@@ -1,0 +1,171 @@
+<!-- filepath: d:\DJ\cmsgcme\pjms\templates\pjms\pjinfo_form.html -->
+{% extends "base.html" %}
+{% block title %}{{ action }} Project{% endblock %}
+
+{% block content %}
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <h1 class="text-center">PROJECT INFORMATION</h1>
+    <br>
+    <form method="POST" class="row g-3 ">
+        {% csrf_token %}
+        <!-- แสดงฟิลด์ใน 2 คอลัมน์ -->
+        <div class="col-md-6"class="form-label">Project Name:</label>
+            {{ form.pjname }}           
+        </div>
+        <div class="col-md-6"class="form-label">Project Number:</label>
+            {{ form.pjno }}
+            {% if form.pjno.errors %}
+                <div style="color: red;">
+                    {{ form.pjno.errors.as_text }}
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-6"class="form-label">Client:</label>
+            {{ form.client }}          
+        </div>
+        <div class="col-md-6"class="form-label">Start Date:</label>          
+            {{ form.start_date }}
+        </div>
+        <div class="col-md-6"class="form-label">Finish Date:</label>        
+            {{ form.finish_date }}      
+        </div>
+        <div class="col-md-6">
+            {{ form.status.label_tag }}
+            {{ form.status }}
+        </div>
+        <!-- ปุ่ม Save -->
+        <div class="col-12">            
+   
+    <button type="submit" class="btn btn-outline-primary" id="saveBtn">Save</button>
+     <a href="{% url 'pjinfo_list' %}" class="btn btn-outline-secondary">Back</a>
+</div>
+    </form>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.js"></script>
+</body>
+</html>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Field order: left-to-right (pjname -> pjno -> client -> start_date -> finish_date -> status)
+    const fieldIds = [
+        'id_pjname', 'id_pjno',
+        'id_client', 'id_start_date',
+        'id_finish_date',
+    ];
+    const fields = fieldIds.map(id => document.getElementById(id));
+
+    // Check for missing fields and show error if any
+    let hasError = false;
+    fields.forEach((f, i) => {
+        if (!f) {
+            hasError = true;
+            console.error('Field not found:', fieldIds[i]);
+        }
+    });
+    if (hasError) {
+        alert('Error: Some input fields were not found in the form. Please check the field IDs.');
+        return;
+    }
+
+    // Disable all fields except the first
+    fields.forEach((f, i) => { if (i !== 0) { f.disabled = true; } });
+
+    // Enable each field step-by-step
+    fields.forEach((f, i) => {
+        if (i === 0) return;
+        fields[i-1].addEventListener('input', function() {
+            if (fields[i-1].value) {
+                fields[i].disabled = false;
+            } else {
+                for (let j = i; j < fields.length; j++) {
+                    fields[j].disabled = true;
+                    fields[j].value = '';
+                }
+            }
+        });
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('Please complete the previous field first.');
+                f.blur();
+            }
+        });
+    });
+});
+</script>
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Field order: left-to-right (pjname -> pjno -> client -> start_date -> finish_date -> status)
+    const fieldIds = [
+        'id_pjname', 'id_pjno',
+        'id_client', 'id_start_date',
+        'id_finish_date',
+    ];
+    const fields = fieldIds.map(id => document.getElementById(id));
+    const saveBtn = document.getElementById('saveBtn');
+
+    // Check for missing fields and show error if any
+    let hasError = false;
+    fields.forEach((f, i) => {
+        if (!f) {
+            hasError = true;
+            console.error('Field not found:', fieldIds[i]);
+        }
+    });
+    if (hasError) {
+        alert('Error: Some input fields were not found in the form. Please check the field IDs.');
+        return;
+    }
+
+    // Disable all fields except the first
+    fields.forEach((f, i) => { if (i !== 0) { f.disabled = true; } });
+
+    // Enable each field step-by-step
+    fields.forEach((f, i) => {
+        if (i === 0) return;
+        fields[i-1].addEventListener('input', function() {
+            if (fields[i-1].value) {
+                fields[i].disabled = false;
+            } else {
+                for (let j = i; j < fields.length; j++) {
+                    fields[j].disabled = true;
+                    fields[j].value = '';
+                }
+            }
+            checkAllFilled();
+        });
+        f.addEventListener('input', checkAllFilled);
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('Please complete the previous field first.');
+                f.blur();
+            }
+        });
+    });
+
+    // Check if all fields are filled, then blink Save button
+    function checkAllFilled() {
+        if (fields.every(f => f && f.value)) {
+            saveBtn.classList.add('blinking');
+        } else {
+            saveBtn.classList.remove('blinking');
+        }
+    }
+    // Initial check
+    checkAllFilled();
+});
+</script>
+{% endblock %}

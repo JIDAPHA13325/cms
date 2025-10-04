@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">เพิ่ม/แก้ไข JCA</h2>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Drawing No</th>
+                        <th>Spool No</th>
+                        <th>JCA Date</th>
+                        <th>Status</th>
+                        <th>บันทึก</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for spool in spoolinfos %}
+                    <tr>
+                        <td>{{ spool.dwgno.dwgno }}</td>
+                        <td>{{ spool.spoolno }}</td>
+                        <td>
+                            <input type="date" class="form-control" name="jca_date_{{ spool.id }}" value="{{ today|date:'Y-m-d' }}">
+                        </td>
+                        <td>
+                            <select class="form-select" name="jca_sts_{{ spool.id }}">
+                                <option value="Waiting for Approval">Waiting for Approval</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </td>
+                        <td>
+                        {% if spool.id == saved_spool_id %}
+                            <button type="button" class="btn btn-success btn-sm" disabled>บันทึกแล้ว</button>
+                        {% else %}
+                            <button type="submit" class="btn btn-primary btn-sm" name="save_spool" value="{{ spool.id }}">บันทึก</button>
+                        {% endif %}
+                    </td>
+
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </form>
+
+    <hr class="my-4">
+
+   <h3 class="mb-3">รายการ JCA ที่มีอยู่</h3>
+<form method="post">
+    {% csrf_token %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Drawing No</th>
+                    <th>Spool No</th>
+                    <th>JCA No</th>
+                    <th>JCA Date</th>
+                    <th>Status</th>
+                    <th>ยกเลิก</th>
+                </tr>
+            </thead>
+            <tbody>
+    {% for jca in jcainfos %}
+        {% if jca.jca_sts != "Cancelled" %}
+        <tr>
+            <td>{{ jca.dwgno.dwgno }}</td>
+            <td>{{ jca.spoolno.spoolno }}</td>
+            <td>{{ jca.jca_no }}</td>
+            <td>{{ jca.jca_date }}</td>
+            <td>{{ jca.jca_sts }}</td>
+            <td>
+                <button type="submit" class="btn btn-danger btn-sm" name="cancel_jca" value="{{ jca.id }}">ยกเลิก</button>
+            </td>
+        </tr>
+        {% endif %}
+    {% endfor %}
+</tbody>
+
+        </table>
+    </div>
+</form>
+
+</div>
+{% endblock %}

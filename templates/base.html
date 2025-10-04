@@ -1,0 +1,425 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <title>{% block title %}CMS{% endblock %}</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        .navbar {
+            background: linear-gradient(135deg,#010416, #4019ac);
+            color: #fff;
+            font-family: 'Roboto', Arial, sans-serif;
+            transition: margin-left 0.3s, width 0.3s;
+            margin-left: 250px;
+            width: calc(100% - 250px);
+        }
+        .navbar.expanded {
+            margin-left: 60px !important;
+            width: calc(100% - 60px) !important;
+        }
+        .navbar .navbar-brand {
+            color: #fff;
+            font-weight: 500;
+        }
+        .navbar .navbar-brand:hover {
+            color: #ffdd57;
+        }
+        .navbar .nav-link {
+            color: #fff;
+            font-weight: 400;
+        }
+        .navbar .nav-link:hover {
+            color: #ffdd57;
+        }
+        .navbar .dropdown-menu {
+            background-color: #fff;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border-radius: 0.25rem;
+        }
+        .navbar .dropdown-item {
+            color: #000;
+            font-weight: 400;
+        }
+        .navbar .dropdown-item:hover {
+            background-color: #f8f9fa;
+            color: #6a11cb;
+        }
+        .main-content {
+            margin-top: 0;
+            padding: 20px;
+            margin-left: 250px;
+            transition: margin-left 0.3s;
+        }
+        .main-content.collapsed {
+            margin-left: 60px;
+        }
+        /* Sidebar styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 250px;
+            background: linear-gradient(135deg, #010416, #4019ac);
+            color: #fff;
+            transition: width 0.3s;
+            z-index: 1040;
+            overflow-y: auto;
+            overflow-x: hidden;
+            max-height: 100vh;
+            scrollbar-width: thin;
+            scrollbar-color: #ffdd57 #4019ac;
+        }
+        .sidebar::-webkit-scrollbar {
+            width: 7px;
+        }
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #ffdd57;
+            border-radius: 3px;
+        }
+        .sidebar::-webkit-scrollbar-track {
+            background: #4019ac;
+        }
+        .sidebar.collapsed {
+            width: 60px;
+        }
+        .sidebar .sidebar-header {
+            padding: 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            background: rgba(0,0,0,0.05);
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            /* ไม่จำเป็นต้อง fix max-height เพราะ .sidebar มี scroll อยู่แล้ว */
+        }
+        .sidebar ul li {
+            padding: 0.75rem 1rem;
+        }
+        .sidebar ul li a {
+            color: #fff;
+            text-decoration: none;
+            display: block;
+            transition: background 0.2s;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sidebar ul li a:hover {
+            background: rgba(255,255,255,0.1);
+            color: #ffdd57;
+        }
+        .toggle-btn {
+            position: absolute;
+            top: 16px;
+            left: 10px;
+            background: linear-gradient(135deg, #010416, #4019ac);
+            color: #fff;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 1100;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+        .toggle-btn:hover, .toggle-btn:focus {
+            background: linear-gradient(135deg, #c511cb, #2575fc);
+            color: #ffdd57;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+        }
+        .sidebar.collapsed .sidebar-header,
+        .sidebar.collapsed ul li span {
+            display: none !important;
+        }
+        .sidebar.collapsed ul li a {
+            text-align: center;
+            font-size: 1.25rem;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        .sidebar ul li i {
+            margin-right: 10px;
+            transition: margin 0.3s;
+        }
+        .sidebar.collapsed ul li i {
+            margin-right: 0;
+        }
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+                overflow-y: auto;
+            }
+            .main-content,
+            .navbar {
+                margin-left: 60px !important;
+                width: calc(100% - 60px) !important;
+            }
+        }
+    </style>
+    <style>
+.sidebar ul li a,
+.sidebar ul li a:focus,
+.sidebar ul li a:active,
+.sidebar ul li.active a {
+    font-family: 'Roboto', 'Kanit', 'Prompt', Arial, sans-serif !important;
+    font-size: 1rem !important;
+    font-weight: 400 !important;
+}
+.toggle-btn {
+    position: absolute;
+    top: 16px;
+    right: 10px;
+    left: auto;
+    /* ...existing styles... */
+}
+.toggle-btn .fa-chevron-right {
+    transition: transform 0.3s;
+}
+.sidebar.collapsed .toggle-btn .fa-chevron-right {
+    transform: rotate(180deg);
+}
+</style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header" style="display: flex; justify-content:center; gap: 20px; padding: 20px;">            
+            <img src="{% static 'images/oneteam.png' %}" alt="Logo" style="height: 55px; width: 110px; margin-bottom: 0px;">
+        </div>
+        <button class="toggle-btn" title="Expand/Collapse Sidebar" style="right: 10px; left: auto;">
+    <i class="fa fa-chevron-right" aria-hidden="true"></i>
+</button>
+        <ul>
+    <li><a href="{% url 'dashboard' %}"><i class="fas fa-chart-line"></i> <span>Dashboard</span></a></li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="crmsDropdown" role="button"title="Project Management System">
+            <i class="fab fa-digital-ocean" aria-hidden="true"></i> <span>PJMS</span>
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="crmsDropdown" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff; border: none;">
+            <li><a class="dropdown-item" href="{% url 'pjinfo_list'%}" style="color: #fff;"><i class="fa fa-cubes" aria-hidden="true"></i> <span>Project List</span></a></li>
+        </ul>
+    </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="ppmsDropdown" role="button" style="color: #fff;"title="Piping Welding Management System">
+            <i class="fas fa-pills"></i> <span>PWMS</span>
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="ppmsDropdown" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff; border: none;">
+            <li><a class="dropdown-item" href="{% url 'dwginfo_list' %}" style="color: #fff;"><i class="fa fa-american-sign-language-interpreting" aria-hidden="true"></i> <span>Drawing Info</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'insrqinfo_list' %}" style="color: #fff;"><i class="fas fa-clipboard-check"></i> <span>Inspection Required</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'dwgfconinfo_list' %}" style="color: #fff;"><i class="fas fa-link"></i> <span>Drawing Version Control</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'spoolinfo_list' %}" style="color: #fff;"><i class="fas fa-cogs"></i> <span>Spool Info</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'jointinfo_list' %}" style="color: #fff;"><i class="fas fa-code-branch"></i> <span>Joint Info</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'fitupinfo_list' %}" style="color: #fff;"><i class="fas fa-tools"></i> <span>Fitup Info</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'weldinfo_list' %}" style="color: #fff;"><i class="fas fa-bolt"></i> <span>Welding Info</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'ndtinfo_list' %}" style="color: #fff;"><i class="fas fa-strikethrough"></i> <span>NDT Info</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'ndtrepinfo_list' %}" style="color: #fff;"><i class="fas fa-file-alt"></i> <span>NDT Report</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'historysheet_list' %}" style="color: #fff;"><i class="fas fa-history"></i> <span>Traceability Info</span></a></li>
+            <!--<li><a class="dropdown-item" href="{% url 'welder_summary_dashboard' %}" style="color: #fff;"><i class="fas fa-calculator"></i> <span>NDT Required Calc</span></a></li>-->
+            <li><a class="dropdown-item" href="{% url 'welder_summary_ndtn_dashboard' %}" style="color: #fff;"><i class="fas fa-calculator"></i> <span>NDT Required Calc</span></a></li>            
+            <li><a class="dropdown-item" href="{% url 'dashboard_backlog' %}" style="color: #fff;"><i class="fas fa-tasks"></i> <span>NDT Backlog</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'welder_performance_dashboard' %}" style="color: #fff;"><i class="fas fa-chart-line"></i> <span>Welder Performance</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'qrsp_list' %}" style="color: #fff;"><i class="fa fa-qrcode" aria-hidden="true"></i> <span>Spools Management</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'inspdoc_list' %}" style="color: #fff;"><i class="fas fa-tasks"></i> <span>Inspection Document</span></a></li>
+            <!--<li><a class="dropdown-item" href="{% url 'tpdocinfo_list' %}" style="color: #fff;"><i class="fas fa-file-contract"></i> <span>Test Pack Document</span></a></li>-->
+            <li><a class="dropdown-item"href="{% url 'tpstsinfo_list' %}" style="color: #fff;"><i class="fas fa-file"></i> <span>TestPackage Progress</span></a></li>
+            <!--<li><a class="dropdown-item" href="{% url 'insprequir_list' %}" style="color: #fff;"><i class="fas fa-clipboard-list blinking"></i> <span>Under Constructing-IR By Dwg preparing</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'lcpriority_list' %}" style="color: #fff;"><i class="fas fa-file-contract"></i> <span>prio</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'welder_summary_dashboardByDwgno' %}" style="color: #fff;"><i class="fas fa-clipboard-list blinking"></i> <span>Under Constructing-Welding Summary By Drawing</span></a></li>-->
+        </ul>
+    </li>
+    <li class="nav-item dropdown">
+        
+        <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="crmsDropdown2" role="button" style="color: #fff;"title="Contractor Management System">
+            <i class="fas fa-external-link-alt" aria-hidden="true"></i> <span>CRMS</span>
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="crmsDropdown2" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff; border: none;">
+            <li><a class="dropdown-item" href="{% url 'crinfo_list'%}" style="color: #fff;"><i class="fas fa-users"></i> <span>Contractor List</span></a></li>
+            <li><a class="dropdown-item" href="{% url 'welderinfo_list' %}"  style="color: #fff;"><i class="fa fa-cogs" aria-hidden="true"></i><span>Welder List</span></a></li>
+            <!--<li><a class="dropdown-item" href="{% url 'jcainfo_page' %}"  style="color: #fff;"><i class="fa fa-cogs" aria-hidden="true"></i><span>TTList</span></a></li>-->   
+
+        </ul>
+    </li>
+    <li class="nav-item dropdown">
+        
+        <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="spmsDropdown" role="button" style="color: #fff;"title="Support Data Management System">
+            <i class="fas fa-ambulance"></i> <span>SDMS</span>
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="spmsDropdown" style="background: linear-gradient(135deg,#010416, #4019ac); color: #fff; border: none;">
+            <li><a href="{% url 'weldprocess_list' %}" style="color: #fff;"><i class="fas fa-industry"></i> <span>Weld Process</span></a></li>
+            <li><a href="{% url 'pipematerial_list' %}" style="color: #fff;"><i class="fas fa-history"></i><span>Pipe Materials</span></a></li>
+            
+            <li><a href="{% url 'jotyinfo_list' %}" style="color: #fff;"><i class="fas fa-object-group"></i> <span>Joint Type</span></a></li>
+            <li><a href="{% url 'materialsgrd_list' %}" style="color: #fff;"><i class="fas fa-layer-group"></i> <span>Materials Grade</span></a></li>
+            <!--<li><a href="{% url 'weldcons_list' %}" style="color: #fff;"><i class="fas fa-flask"></i> <span>Weld Consumables</span></a></li>-->
+            <li><a href="{% url 'size_list' %}" style="color: #fff;"><i class="fas fa-ruler-combined"></i> <span>Size List</span></a></li>
+            <li><a href="{% url 'isnpdtype_list' %}" style="color: #fff;"><i class="fas fa-clipboard-list"></i> <span>Inspection Doc-Type</span></a></li>
+            <li><a href="{% url 'ndtmethod_list' %}" style="color: #fff;"><i class="fas fa-microscope"></i> <span>NDT Method</span></a></li>
+            <li><a href="{% url 'tpsts_list' %}" style="color: #fff;"><i class="fas fa-file"></i> <span>Support Test Package Status</span></a></li>       
+            <li><a href="{% url 'jtcategory_list' %}" style="color: #fff;"><i class="fas fa-file"></i> <span>Joint Category</span></a></li>       
+           
+           
+        </ul>
+    </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="admsDropdown" role="button" style="color: #ffdd57;">
+            <i class="fas fa-users-cog"></i> <span>Meet the Team</span>
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="admsDropdown" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff; border: none;">
+            <li>
+                <a class="dropdown-item" href="{% url 'meet_the_team' %}" style="color: #fff;">
+                    <i class="fas fa-users"></i> <span>Meet the Team</span>
+                </a>
+            </li>
+           
+            <li>
+                <a class="dropdown-item" href="{% url 'proscons_list' %}" style="color: #fff;">
+                    <i class="fas fa-lightbulb"></i> <span>Developed based on experience</span>
+                </a>
+            </li>
+        </ul>
+    </li>
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="javascript:void(0)" id="admsDropdown" role="button" style="color: #1ca057;">
+            <i class="fas fa-tasks"></i> <span>To do List</span>
+        </a>
+        <ul class="dropdown-menu" aria-labelledby="admsDropdown" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff; border: none;">
+            <li>
+                <a class="dropdown-item" href="{% url 'dashboard_pending' %}" style="color: #fff;">
+                    <i class="fas fa-tasks"></i> <span>Approval Tasks</span>
+                </a>
+            </li>         
+        </ul>
+    </li>
+    <!--<div style="margin-left: 3mm; color:#fbfcfa; margin-bottom: 1rem; font-size: 0.8rem;">
+            <i style="font-size:0.75rem;"></i><br>
+            Today: {{ login_count_today }}<br>
+            This Month: {{ login_count_month }}<br>
+            This Year: {{ login_count_year }}<br>
+            Total: {{ login_count_total }}<br>
+             <span style="color:#1ac244;">Online Now: {{ online_user_count }}</span>
+            </div>-->
+
+</ul>
+
+<!-- Sidebar Footer -->
+<div class="sidebar-footer" style="position: absolute; bottom: 0; width: 100%;">
+    <ul class="navbar-nav flex-column mb-2" style="padding-left: 0;">
+        {% if request.user.is_authenticated %}
+            <li class="nav-item d-flex flex-column align-items-center justify-content-center" style="padding: 0.5rem 1rem;">
+                <i class="fas fa-user-circle mb-1" style="font-size: 2rem;"></i>
+                <span class="navbar-text text-white" style="font-size: 1rem; font-family: 'Kanit', 'Prompt', sans-serif;">
+                    <span>Welcome</span> | <span class="text-white user" style="font-size: 1rem;">{{ request.user.username }}</span>
+                </span>
+            </li>
+            <li class="nav-item d-flex flex-column align-items-center justify-content-center logout-item" style="padding: 0.5rem 1rem;">
+                <form method="post" action="{% url 'logout' %}" style="display:inline; width: 100%;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-light btn-sm w-100 d-flex align-items-center justify-content-center" style="gap: 0.5rem;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span class="logout-text">Logout</span>
+                    </button>
+                </form>
+            </li>
+        {% else %}
+            <li class="nav-item" style="padding: 0.5rem 1rem;">
+                <a class="nav-link text-white" href="{% url 'login' %}">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</div>
+    </div>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg" id="main-navbar">
+        <div class="container-fluid">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <!-- ...existing nav items if needed... -->
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <style>
+.blinking-user {
+    animation: blinker-user 3s linear infinite;
+}
+@keyframes blinker-user {
+    50% { opacity: 0; }
+}
+</style>
+<style>
+/* ซ่อนข้อความ Logout เมื่อ sidebar ถูกย่อ */
+.sidebar.collapsed .logout-text {
+    display: none !important;
+}
+</style>
+    <script>
+    $(document).ready(function(){
+        // Sidebar toggle
+        $('.toggle-btn').on('click', function(){
+            $('.sidebar').toggleClass('collapsed');
+            $('.main-content').toggleClass('collapsed');
+            $('#main-navbar').toggleClass('expanded', $('.sidebar').hasClass('collapsed'));
+        });
+        if ($('.sidebar').hasClass('collapsed')) {
+            $('#main-navbar').addClass('expanded');
+        }
+
+        // Sidebar dropdown toggle
+        $('.sidebar .dropdown-toggle').on('click', function(e){
+            e.preventDefault();
+            var $dropdown = $(this).next('.dropdown-menu');
+            // Close other open dropdowns
+            $('.sidebar .dropdown-menu').not($dropdown).slideUp(200);
+            $dropdown.slideToggle(200);
+        });
+
+        // Close dropdowns when clicking outside
+        $(document).on('click', function(e){
+            if(!$(e.target).closest('.sidebar .dropdown').length){
+                $('.sidebar .dropdown-menu').slideUp(200);
+            }
+        });
+
+        // Prevent dropdown menu click from closing itself
+        $('.sidebar .dropdown-menu').on('click', function(e){
+            e.stopPropagation();
+        });
+    });
+    </script>
+    <!-- Main Content -->
+    <div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

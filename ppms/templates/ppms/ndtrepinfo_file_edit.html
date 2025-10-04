@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+       <div class="card-header" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+            <h5 class="mb-0">Edit Report File</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="mb-3"style="display: none;">
+                    <label class="form-label">Report No</label>
+                    <input type="text" class="form-control" value="{{ report.report_no }}" disabled>
+                </div>
+                <div class="mb-3"style="display: none;">
+                    <label class="form-label">NDT Result</label>
+                    <input type="text" class="form-control" value="{{ report.ndt_result }}" disabled>
+                </div>
+                <div class="mb-3"style="display: none;">
+                    <label class="form-label">Total Film</label>
+                    <input type="text" class="form-control" value="{{ report.tot_film }}" disabled>
+                </div>
+                <div class="mb-3"style="display: none;">
+                    <label class="form-label">Total Accept</label>
+                    <input type="text" class="form-control" value="{{ report.tot_accpt }}" disabled>
+                </div>
+                <div class="mb-3"style="display: none;">
+                    <label class="form-label">Report Date</label>
+                    <input type="text" class="form-control" value="{{ report.report_date }}" disabled>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Current Report File</label>
+                    {% if report.report_file %}
+                        <a href="{{ report.report_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-file-ear"></i> View Current File
+                        </a>
+                    {% else %}
+                        <span class="text-muted">No File Uploaded</span>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Upload/Change Report File</label>
+                    <input type="file" name="report_file" class="form-control">
+                </div>
+                <button type="submit" class="btn btn-outline-primary">Save File</button>
+                <a href="{% url 'ndtrepinfo_list' %}" class="btn btn-outline-secondary ms-2">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

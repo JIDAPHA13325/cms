@@ -1,0 +1,13 @@
+<!-- filepath: d:\DJ\cmsgcme\ppms\templates\ppms\ndtshinfo_confirm_delete.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">Delete NDT Shot</h1>
+    <p>Are you sure you want to delete "{{ ndtshinfo.ndt_no }}"?</p>
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a href="{% url 'ndtshinfo_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

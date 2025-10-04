@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+{% block content %} 
+{% load static %}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">JOINT INFORMATION</h1>
+    <div class="col-md-6">  
+        <!-- Dynamic Project Info --> 
+        <p class="text-muted" id="project-info"> 
+        {% if project %}
+            Project: <span>{{ project.pjno }}</span> - <span>{{ project.pjname }}</span>
+        {% else %}
+            Please select a Drawing Number to display project information.
+        {% endif %}
+    </p>
+    </div>
+    <div id="notification" class="alert alert-info d-none" role="alert"></div>
+    <form method="POST" class="row g-3" id="joint-form">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-md-6">
+                <label for="id_dwgno" class="form-label">Drawing Number</label>
+                {{ form.dwgno }}
+            </div> 
+            <div class="col-md-6">
+                <label for="id_spoolno" class="form-label">Spool Number</label>
+                {{ form.spoolno }}
+            </div>
+            <div class="col-md-6">
+                <label for="id_jointno" class="form-label">Joint Number</label>
+                {{ form.jointno }}
+                {% if form.jointno.errors %}
+                <div class="text-danger">
+                    {{ form.jointno.errors|join:", " }}
+                </div>
+                {% endif %}
+            </div> 
+            <div class="col-md-6">
+                <label for="id_jointtype" class="form-label">Joint Type</label>
+                {{ form.jointtype }}
+            </div>
+            <div class="col-md-6">
+                <label for="id_weld_location" class="form-label">Weld Location</label>
+                {{ form.weld_location }}
+            </div>
+            <div class="col-md-6">
+                <label for="id_mats" class="form-label">Materials</label>
+                {{ form.mats }}
+            </div>
+            <div class="col-md-6">
+                <label for="id_matsgrade" class="form-label">Materials Grade</label>
+                {{ form.matsgrade }}
+            </div>
+            <div class="col-md-6">
+                <label for="id_wps_no" class="form-label">WPS Number</label>
+                {{ form.wps_no }}
+                {% if form.wps_no.errors %}
+                <div class="text-danger">
+                    {{ form.wps_no.errors|join:", " }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <label for="id_weldprocess" class="form-label">Weld Process</label>
+                {{ form.weldprocess }}
+            </div>
+            
+            <div class="col-md-2">
+                <label for="size" class="form-label">Size:</label>
+                <input type="text" id="size" name="size" class="form-control" placeholder="Enter Size">
+            </div>
+            <div class="col-md-2">
+                <label for="sch" class="form-label">Schedule:</label>
+                <input type="text" id="sch" name="sch" class="form-control" placeholder="Enter Schedule">
+            </div>
+            <div class="col-md-2">
+                <label for="wallthk" class="form-label">Wall Thickness:</label>
+                <input type="text" id="wallthk" name="wallthk" class="form-control" readonly>
+            </div>
+            <div class="col-md-6">
+                <label for="id_jt_category" class="form-label">Joint Category</label>
+                {{ form.jt_category }}
+                {% if form.jt_category.help_text %}
+                    <small class="form-text text-muted">{{ form.jt_category.help_text }}</small>
+                {% endif %}
+                {% if form.jt_category.errors %}
+                <div class="text-danger">
+                    {{ form.jt_category.errors|join:", " }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-outline-primary" id="saveBtn">Save</button>
+            <a href="{% url 'jointinfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+
+<script>
+$(document).ready(function () {
+    // เรียกใช้ select2 กับ dwgno
+    $('#id_dwgno').select2({
+        width: '100%',
+        placeholder: 'Select Drawing No or type to search.'
+    });
+
+    // เมื่อเลือก Drawing Number ให้ดึงข้อมูลโปรเจคมาแสดง
+    $('#id_dwgno').on('change', function () {
+        const dwgnoId = $(this).val();
+        if (dwgnoId) {
+            $.ajax({
+                url: "{% url 'get_project_by_dwgno' %}",
+                data: { dwgno_id: dwgnoId },
+                success: function (data) {
+                    $('#project-pjno').text(data.pjno || '');
+                    $('#project-pjname').text(data.pjname || '');
+                },
+                error: function () {
+                    $('#project-pjno').text('');
+                    $('#project-pjname').text('');
+                }
+            });
+        } else {
+            $('#project-pjno').text('');
+            $('#project-pjname').text('');
+        }
+    });
+
+    // โหลด Spool No ตาม Drawing Number
+    $('#id_dwgno').on('change', function () {
+        const dwgnoId = $(this).val();
+        const $spoolno = $('#id_spoolno');
+        if (dwgnoId) {
+            $.ajax({
+                url: '{% url "get_spools_by_dwgno" %}',
+                data: { dwgno: dwgnoId },
+                success: function (data) {
+                    $spoolno.empty().append($('<option>', {
+                        value: '',
+                        text: 'Select Spool No'
+                    }));
+                    $.each(data, function (index, item) {
+                        $spoolno.append($('<option>', {
+                            value: item.id,
+                            text: item.spoolno
+                        }));
+                    });
+                    $spoolno.prop('disabled', false);
+                },
+                error: function () {
+                    console.error('Error fetching spools.');
+                }
+            });
+        } else {
+            $spoolno.empty().append($('<option>', {
+                value: '',
+                text: 'Select Spool No'
+            }));
+            $spoolno.prop('disabled', true);
+        }
+    });
+
+    // ตรวจสอบ jointno ซ้ำ
+    $('#id_jointno').blur(function () {
+        const dwgnoId = $('#id_dwgno').val();
+        const spoolnoId = $('#id_spoolno').val();
+        const jointno = $(this).val();
+        const $notification = $('#notification');
+        if (dwgnoId && spoolnoId && jointno) {
+            $.ajax({
+                url: "{% url 'check_jointno_duplicate' %}",
+                method: 'POST',
+                data: {
+                    dwgno: dwgnoId,
+                    spoolno: spoolnoId,
+                    jointno: jointno,
+                    csrfmiddlewaretoken: '{{ csrf_token }}'
+                },
+                success: function (response) {
+                    if (response.status === 'error') {
+                        $notification
+                            .removeClass('d-none alert-success')
+                            .addClass('alert-danger')
+                            .text(response.message);
+                        $('#id_jointno').val('');
+                    } else {
+                        $notification
+                            .removeClass('d-none alert-danger')
+                            .addClass('alert-success')
+                            .text('Joint Number is valid.');
+                    }
+                },
+                error: function () {
+                    $notification
+                        .removeClass('d-none alert-success')
+                        .addClass('alert-danger')
+                        .text('An error occurred while checking Joint Number.');
+                }
+            });
+        }
+    });
+
+    // Step-by-step control
+    const fieldIds = [
+        'id_dwgno', 'id_spoolno', 'id_jointno', 'id_jointtype', 'id_weld_location',
+        'id_mats', 'id_matsgrade', 'id_weldprocess', 'size', 'sch'
+    ];
+    const fields = fieldIds.map(id => document.getElementById(id));
+    const saveBtn = document.getElementById('saveBtn');
+    fields.forEach((f, i) => { if (i !== 0) { f.disabled = true; } });
+    fields.forEach((f, i) => {
+        if (i === 0) return;
+        fields[i-1].addEventListener('change', function() {
+            if (fields[i-1].value) {
+                fields[i].disabled = false;
+            } else {
+                for (let j = i; j < fields.length; j++) {
+                    fields[j].disabled = true;
+                    if (fields[j].tagName === 'SELECT' || fields[j].tagName === 'INPUT') {
+                        fields[j].value = '';
+                    }
+                }
+            }
+            checkAllFilled();
+        });
+        f.addEventListener('change', checkAllFilled);
+        f.addEventListener('input', checkAllFilled);
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('Please complete the previous fields first.');
+                f.blur();
+            }
+        }); 
+    });
+    function checkAllFilled() {
+        if (fields.every(f => f && f.value)) {
+            saveBtn.classList.add('blinking');
+        } else {
+            saveBtn.classList.remove('blinking');
+        }
+    }
+    checkAllFilled();
+
+    // อัปเดต wallthk อัตโนมัติ
+    $('#size, #sch').change(function () {
+        const size = $('#size').val();
+        const sch = $('#sch').val();
+        if (size && sch) {
+            $.ajax({
+                url: "{% url 'get_wallthk_by_size_and_sch' %}",
+                data: { size: size, sch: sch },
+                success: function (data) {
+                    if (data.wallthk) {
+                        $('#wallthk').val(data.wallthk);
+                    } else {
+                        $('#wallthk').val('Error');
+                    }
+                },
+                error: function () {
+                    $('#wallthk').val('Error fetching data');
+                }
+            });
+        } else {
+            $('#wallthk').val('');
+        }
+    });
+});
+ // เมื่อเลือก Drawing Number ให้ดึง WPS Number อัตโนมัติ
+    $('#id_dwgno').on('change', function () {
+        const dwgnoId = $(this).val();
+        if (dwgnoId) {
+            $.ajax({
+                url: "{% url 'get_wps_by_dwgno' %}",
+                data: { dwgno_id: dwgnoId },
+                success: function (data) {
+                    $('#id_wps_no').val(data.wps_no || '');
+                },
+                error: function () {
+                    $('#id_wps_no').val('');
+                }
+            });
+        } else {
+            $('#id_wps_no').val('');
+        }
+    });
+</script>
+{% endblock %}

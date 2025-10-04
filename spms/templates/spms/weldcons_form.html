@@ -1,0 +1,17 @@
+<!-- filepath: d:\DJ\cmsgcme\spms\templates\spms\weldcons_form.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">
+        {% if form.instance.pk %}EDIT WELD CONSUMABLE INFORMATION{% else %}WELD CONSUMABLE INFORMATION{% endif %}
+    </h1>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="d-flex justify-content-start gap-2">
+        <button type="submit" class="btn btn-outline-primary">Save</button>
+        <a href="{% url 'weldcons_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+    </form>
+</div>
+{% endblock %}

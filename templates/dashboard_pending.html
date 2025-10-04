@@ -1,0 +1,90 @@
+<!-- filepath: dashboard_pending.html -->
+{% extends "base.html" %}
+{% block content %}
+<style> 
+.blink-pending {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+<div class="container mt-5">
+    <h2>Welcome, {{ username }}</h2>
+
+    {% if pending_projects_count > 0 %}
+    <div class="alert mt-4" role="alert" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+        You have {{ pending_projects_count }} project{{ pending_projects_count|pluralize }} pending approval:
+        <ul>
+            {% for item in pending_projects_with_time %}
+                <li>
+                    {{ item.obj.project_name|default:item.obj }} 
+                    <span style="color: #ffd700;">({{ item.time_since }})</span>
+                </li>
+            {% endfor %}
+        </ul>
+        <a href="{% url 'pjinfo_list' %}" class="btn btn-sm btn-outline-warning blinking mt-2" style="color: #fff !important;">Go to Project List</a>
+    </div>
+{% endif %}
+
+    {% if pending_crs_count > 0 %}
+    <div class="alert mt-4" role="alert" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+        You have {{ pending_crs_count }} contractor record{{ pending_crs_count|pluralize }} pending approval:
+        <ul>
+            {% for item in pending_crs_with_time %}
+                <li>
+                    {{ item.obj.cr_name|default:item.obj }} 
+                    <span style="color: #ffd700;">({{ item.time_since }})</span>
+                </li>
+            {% endfor %}
+        </ul>
+        <a href="{% url 'crinfo_list' %}" class="btn btn-sm btn-outline-warning blinking mt-2" style="color: #fff !important;">Go to Contractor List</a>
+    </div>
+{% endif %}
+
+{% if pending_fitups_count > 0 %}
+    <div class="alert mt-4" role="alert" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+        You have {{ pending_fitups_count }} fitup record{{ pending_fitups_count|pluralize }} waiting for approval:
+        <ul>
+            {% for item in pending_fitups_with_time %}
+                <li>
+                    {{ item.obj.fitup_no|default:item.obj }} 
+                    <span style="color: #ffd700;">({{ item.time_since }})</span>
+                </li>
+            {% endfor %}
+        </ul>
+        <a href="{% url 'fitupinfo_list' %}" class="btn btn-sm btn-outline-warning blinking mt-2" style="color: #fff !important;">Go to Fitup List</a>
+    </div>
+{% endif %}
+
+{% if pending_welds_count > 0 %}
+    <div class="alert mt-4" role="alert" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+        You have {{ pending_welds_count }} weld record{{ pending_welds_count|pluralize }} waiting for approval:
+        <ul>
+            {% for item in pending_welds_with_time %}
+                <li>
+                    {{ item.obj.weld_no|default:item.obj }} 
+                    <span style="color: #ffd700;">({{ item.time_since }})</span>
+                </li>
+            {% endfor %}
+        </ul>
+        <a href="{% url 'weldinfo_list' %}" class="btn btn-sm btn-outline-warning blinking mt-2" style="color: #fff !important;">Go to Weld List</a>
+    </div>
+{% endif %}
+
+{% if pending_welders_count > 0 %}
+    <div class="alert mt-4" role="alert" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+        You have {{ pending_welders_count }} welder record{{ pending_welders_count|pluralize }} pending approval:
+        <ul>
+            {% for item in pending_welders_with_time %}
+                <li>
+                    {{ item.obj.welder_name|default:item.obj }} 
+                    <span style="color: #ffd700;">({{ item.time_since }})</span>
+                </li>
+            {% endfor %}
+        </ul>
+        <a href="{% url 'welderinfo_list' %}" class="btn btn-sm btn-outline-warning blinking mt-2" style="color: #fff !important;">Go to Welder List</a>
+    </div>
+{% endif %}
+</div>
+{% endblock %}

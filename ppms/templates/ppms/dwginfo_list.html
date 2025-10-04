@@ -1,0 +1,315 @@
+<!-- filepath: d:\DJ\cmsgcme\ppms\templates\ppms\dwginfo_list.html -->
+{% extends "base.html" %}
+{% block content %}
+<style>
+.blinking {
+    animation: blinker 1.2s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+}
+</style>
+<style> 
+.row-blink {
+    animation: blinker 2s linear infinite;
+}
+</style>
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="container mt-5" style="margin-top: 1cm !important;"> <!-- เพิ่ม !important -->
+    <h1 class="mb-4 text-center">DRAWING LIST</h1>
+    <!-- แสดงจำนวนทั้งหมด -->
+    <p class="text-muted">Total Drawings: {{ total_count }}</p>
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div></div> <!-- ช่องว่างด้านซ้าย -->
+        <div class="d-flex justify-content-end gap-2">
+            <a href="{% url 'dwginfo_export' %}" class="btn btn-outline-success">Export</a>
+            <a href="{% url 'dwginfo_import' %}" class="btn btn-outline-primary">Import</a>
+            <a href="{% url 'dwginfo_create' %}" class="btn btn-outline-primary blinking">
+            <i class="bi bi-plus-circle"></i> Add New Drawing</a>
+        </div>
+    </div>
+    
+
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th style="position:relative;">
+                    <span id="pjno-search-label" style="cursor:pointer;">
+                        Project <i class="bi bi-search"></i>
+                    </span>
+                    <div id="pjno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                        <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                            <input type="text" name="pjno_search" value="{{ request.GET.pjno_search|default:'' }}" placeholder="Search Project..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                            {% if request.GET.pjno_search %}
+                                <a href="?" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var label = document.getElementById('pjno-search-label');
+                            var popup = document.getElementById('pjno-search-popup');
+                            if(label && popup) {
+                                label.addEventListener('click', function(e) {
+                                    popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                    if (popup.style.display === 'block') {
+                                        popup.querySelector('input').focus();
+                                    }
+                                    e.stopPropagation();
+                                });
+                                document.addEventListener('click', function(e) {
+                                    if (!popup.contains(e.target) && e.target !== label) {
+                                        popup.style.display = 'none';
+                                    }
+                                });
+                            }
+                        });
+                    </script>
+                </th>                
+               <th style="position:relative;">
+                    <span id="ctr-search-label" style="cursor:pointer;">
+                        Contractor <i class="bi bi-search"></i>
+                    </span>
+                    <div id="ctr-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                        <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                            <input type="text" name="ctr_search" value="{{ request.GET.ctr_search|default:'' }}" placeholder="Search Contractor..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                            {% if request.GET.ctr_search %}
+                                <a href="?" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var label = document.getElementById('ctr-search-label');
+                            var popup = document.getElementById('ctr-search-popup');
+                            if(label && popup) {
+                                label.addEventListener('click', function(e) {
+                                    popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                    if (popup.style.display === 'block') {
+                                        popup.querySelector('input').focus();
+                                    }
+                                    e.stopPropagation();
+                                });
+                                document.addEventListener('click', function(e) {
+                                    if (!popup.contains(e.target) && e.target !== label) {
+                                        popup.style.display = 'none';
+                                    }
+                                });
+                            }
+                        });
+                    </script>
+                </th>
+                <th style="position:relative;">
+                    <span id="areaunit-search-label" style="cursor:pointer;">
+                        Area/Unit <i class="bi bi-search"></i>
+                    </span>
+                    <div id="areaunit-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                        <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                            <input type="text" name="areaunit_search" value="{{ request.GET.areaunit_search|default:'' }}" placeholder="Search Area/Unit..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                            {% if request.GET.areaunit_search %}
+                                <a href="?" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var label = document.getElementById('areaunit-search-label');
+                            var popup = document.getElementById('areaunit-search-popup');
+                            if(label && popup) {
+                                label.addEventListener('click', function(e) {
+                                    popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                    if (popup.style.display === 'block') {
+                                        popup.querySelector('input').focus();
+                                    }
+                                    e.stopPropagation();
+                                });
+                                document.addEventListener('click', function(e) {
+                                    if (!popup.contains(e.target) && e.target !== label) {
+                                        popup.style.display = 'none';
+                                    }
+                                });
+                            }
+                        });
+                    </script>
+                </th>
+                <th style="position:relative;">
+                    <span id="dwgno-search-label" style="cursor:pointer;">
+                        Drawing No <i class="bi bi-search"></i>
+                    </span>
+                    <div id="dwgno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                        <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                            <input type="text" name="search" value="{{ request.GET.search|default:'' }}" placeholder="Search Drawing No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                            {% if request.GET.search %}
+                                <a href="?" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                    <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var label = document.getElementById('dwgno-search-label');
+                            var popup = document.getElementById('dwgno-search-popup');
+                            if(label && popup) {
+                                label.addEventListener('click', function(e) {
+                                    popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                    if (popup.style.display === 'block') {
+                                        popup.querySelector('input').focus();
+                                    }
+                                    e.stopPropagation();
+                                });
+                                document.addEventListener('click', function(e) {
+                                    if (!popup.contains(e.target) && e.target !== label) {
+                                        popup.style.display = 'none';
+                                    }
+                                });
+                            }
+                        });
+                    </script>
+                </th>
+                <th>Line Class</th>
+                <th>Sheet No</th>
+                <th>Revision No</th> 
+                <!--<th>Strees Category</th>
+                <th>Calculation No</th> 
+                <th>Paint Code</th>   
+                <th>Line Type</th> -->          
+                             
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dwg in page_obj %}
+            {% with calc=dwg.calc_no|stringformat:'s'|cut:' '|cut:'\t'|cut:'\r'|cut:'\n' str_catg=dwg.str_catg|stringformat:'s'|cut:' '|cut:'\t'|cut:'\r'|cut:'\n' %}
+            {% if calc and not str_catg %}
+            <tr class="row-blink" style="background-color: #e60d1f !important; color: #d50000 !important;">
+                <td style="color: #d50000 !important;">{{ forloop.counter0|add:page_obj.start_index }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.pjno }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.ctr }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.areaUnit }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.dwgno }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.lineclass }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.shtno }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.revno }}</td>
+                <!--<td style="color: #d50000 !important;">{{ dwg.str_catg }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.calc_no }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.paintcode }}</td>
+                <td style="color: #d50000 !important;">{{ dwg.linetype }}</td>-->
+                <td class="text-center" style="color: #d50000 !important;">
+                    <div class="d-flex justify-content-center gap-2" style="color: #d50000 !important;">
+                        <a href="{% url 'dwginfo_update' dwg.pk %}" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </a>
+                        <a href="{% url 'dwginfo_delete' dwg.pk %}" class="btn btn-sm btn-outline-danger" style="color: #d50000 !important; border-color: #d50000 !important;">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% elif calc and str_catg %}
+            <tr style="background-color: #d4edda !important;">
+                <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+                <td>{{ dwg.pjno }}</td>
+                <td>{{ dwg.ctr }}</td>
+                <td>{{ dwg.areaUnit }}</td>
+                <td>{{ dwg.dwgno }}</td>
+                <td>{{ dwg.lineclass }}</td>
+                <td>{{ dwg.shtno }}</td>
+                <td>{{ dwg.revno }}</td>
+                <!--<td>{{ dwg.str_catg }}</td>
+                <td>{{ dwg.calc_no }}</td>
+                <td>{{ dwg.paintcode }}</td>
+                <td>{{ dwg.linetype }}</td>-->
+                <td class="text-center">
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'dwginfo_update' dwg.pk %}" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </a>
+                        <a href="{% url 'dwginfo_delete' dwg.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+                <td>{{ dwg.pjno }}</td>
+                <td>{{ dwg.ctr }}</td>
+                <td>{{ dwg.areaUnit }}</td>
+                <td>{{ dwg.dwgno }}</td>
+                <td>{{ dwg.lineclass }}</td>
+                <td>{{ dwg.shtno }}</td>
+                <td>{{ dwg.revno }}</td>
+                <!--<td>{{ dwg.str_catg }}</td>
+                <td>{{ dwg.calc_no }}</td>
+                <td>{{ dwg.paintcode }}</td>
+                <td>{{ dwg.linetype }}</td>-->
+                <td class="text-center">
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{% url 'dwginfo_update' dwg.pk %}" class="btn btn-sm btn-outline-warning">
+                            <i class="bi bi-pencil-square"></i> Edit
+                        </a>
+                        <a href="{% url 'dwginfo_delete' dwg.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i> Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            {% endif %}
+            {% endwith %}
+            {% empty %}
+            <tr>
+                <td colspan="9" class="text-center text-muted">No drawings found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

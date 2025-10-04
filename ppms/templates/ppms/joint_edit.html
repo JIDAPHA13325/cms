@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">EDIT JOINT INFORMATION</h1>
+    <div class="col-md-6">
+        <input type="hidden" id="project_id" name="project_id" value="{{ selected_project.id }}">
+    </div>
+    <div id="notification" class="alert alert-info d-none" role="alert"></div>
+    <p class="text-muted">Project: {{ project.pjno }} - {{ project.pjname }}</p>
+    <form method="POST" class="row g-3">
+        {% csrf_token %}
+        <div class="row">
+            <!-- Drawing Number (readonly) -->
+            <!-- Drawing Number (readonly) -->
+            <div class="col-md-6">
+                <label class="form-label">Drawing Number</label>
+                <input type="text" class="form-control" value="{{ dwgno_obj.dwgno }}" readonly>
+                <input type="hidden" name="dwgno" value="{{ dwgno_obj.pk }}">
+            </div>
+            <!-- Spool Number (readonly) -->
+            <div class="col-md-6">
+                <label class="form-label">Spool Number</label>
+                <input type="text" class="form-control" value="{{ spoolno_obj.spoolno }}" readonly>
+                <input type="hidden" name="spoolno" value="{{ spoolno_obj.pk }}">
+            </div>
+            <!-- Joint Number (readonly) -->
+            </div>
+            <div class="col-md-6">
+                <label for="id_jointno" class="form-label">Joint Number</label>
+                {{ form.jointno }}
+                {% if form.jointno.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.jointno.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            <!-- Joint Type -->
+            <div class="col-md-6">
+                <label for="id_jointtype" class="form-label">Joint Type</label>
+                {{ form.jointtype }}
+            </div>
+            <!-- Weld Location -->
+            <div class="col-md-6">
+                <label for="id_weld_location" class="form-label">Weld Location</label>
+                {{ form.weld_location }}
+            </div>
+            <!-- Materials -->
+            <div class="col-md-6">
+                <label for="id_mats" class="form-label">Materials</label>
+                {{ form.mats }}
+            </div>
+            <!-- Materials Grade -->
+            <div class="col-md-6">
+                <label for="id_matsgrade" class="form-label">Materials Grade</label>
+                {{ form.matsgrade }}
+            </div>
+            <!-- Weld Consumables -->
+            <div class="col-md-6">
+                <label for="id_weldcons" class="form-label">WPS No</label>
+                {{ form.wps_no }}
+            </div>
+            <!-- Weld Process -->
+            <div class="col-md-6">
+                <label for="id_weldprocess" class="form-label">Weld Process</label>
+                {{ form.weldprocess }}
+            </div>
+            
+            <!-- Size -->
+            <div class="col-md-2">
+                <label for="id_size" class="form-label">Size:</label>
+                {{ form.size }}
+            </div>
+            <!-- Schedule -->
+            <div class="col-md-2">
+                <label for="id_sch" class="form-label">Schedule:</label>
+                {{ form.sch }}
+            </div>
+            <!-- Wall Thickness -->
+            <div class="col-md-2">
+                <label for="id_wallthk" class="form-label">Wall Thickness:</label>
+                {{ form.wallthk }}
+            </div>
+            <!-- Joint Category -->
+            <div class="col-md-6">
+                <label for="id_jt_category" class="form-label">Joint Category</label>
+                {{ form.jt_category }}
+                {% if form.jt_category.help_text %}
+                    <small class="form-text text-muted">{{ form.jt_category.help_text }}</small>
+                {% endif %}
+                {% if form.jt_category.errors %}
+                    <div class="text-danger small mt-1">
+                        {% for error in form.jt_category.errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <br>
+        <div class="col-12">
+            <button type="submit" class="btn btn-outline-primary">Save</button>
+            <a href="{% url 'jointinfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

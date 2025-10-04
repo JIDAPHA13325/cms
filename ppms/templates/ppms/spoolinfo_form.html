@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+{% load static %}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">
+        {% if form.instance.pk %}EDIT SPOOL INFORMATION{% else %}SPOOL INFORMATION{% endif %}
+    </h1>
+    <div class="mb-3 text-muted">
+        {% if project %}
+            Project: <strong id="project-pjno">{{ project.pjno }}</strong> - <span id="project-pjname">{{ project.pjname }}</span>
+        {% else %}
+            Project: <strong id="project-pjno"></strong> - <span id="project-pjname"></span>
+            
+        {% endif %}
+    </div>
+    <form method="POST" id="spool-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="mb-3">
+            <label for="id_dwgno" class="form-label">Drawing No</label>
+            {{ form.dwgno }}
+        </div>
+        <div class="mb-3">
+            <label for="id_tpno" class="form-label">TP No</label>
+            {{ form.tpno }}
+        </div>
+        <div class="mb-3">
+            <label for="id_spoolno" class="form-label">Spool No</label>
+            {{ form.spoolno }}
+        </div>
+        <button type="submit" class="btn btn-outline-primary" id="saveBtn">Save</button>
+        <a href="{% url 'spoolinfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+<script>
+$(document).ready(function () {
+    // Enable select2 for dwgno field
+    $('#id_dwgno').select2({
+        width: '100%',
+        placeholder: 'Select Drawing No or type to search.'
+    });
+
+    // When Drawing Number changes, fetch project info
+    $('#id_dwgno').on('change', function () {
+        const dwgnoId = $(this).val();
+        if (dwgnoId) {
+            $.ajax({
+                url: "{% url 'get_project_by_dwgno' %}",
+                data: { dwgno_id: dwgnoId },
+                success: function (data) {
+                    $('#project-pjno').text(data.pjno || '');
+                    $('#project-pjname').text(data.pjname || '');
+                },
+                error: function () {
+                    $('#project-pjno').text('');
+                    $('#project-pjname').text('');
+                }
+            });
+        } else {
+            $('#project-pjno').text('');
+            $('#project-pjname').text('');
+        }
+    });
+
+    // Blinking save button if all fields are filled
+    function checkAllFilled() {
+        const dwgno = $('#id_dwgno').val();
+        const tpno = $('#id_tpno').val();
+        const spoolno = $('#id_spoolno').val();
+        if (dwgno && tpno && spoolno) {
+            $('#saveBtn').addClass('blinking');
+        } else {
+            $('#saveBtn').removeClass('blinking');
+        }
+    }
+    checkAllFilled();
+    $('#id_dwgno, #id_tpno, #id_spoolno').on('input change', checkAllFilled);
+});
+</script>
+{% endblock %}

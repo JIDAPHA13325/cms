@@ -1,0 +1,15 @@
+<!-- filepath: d:\DJ\cmsgcme\spms\templates\spms\pipematerial_form.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">
+        {% if form.instance.pk %}EDIT PIPE MATERIAL{% else %}PIPE MATERIAL INFORMATION{% endif %}
+    </h1>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+        <a href="{% url 'pipematerial_list' %}" class="btn btn-sm btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

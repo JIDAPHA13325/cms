@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create Priority{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h4>CREATE PRIORITY</h4>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="lineclass" class="form-label">Line Class</label>
+            <input type="text" class="form-control" id="lineclass" name="lineclass"
+                   value="{{ request.GET.lineclass|default_if_none:'' }}" readonly>
+        </div>
+        <div class="mb-3">
+            <label for="priority" class="form-label">Priority</label>
+            <input type="number" class="form-control" id="priority" name="priority" required>
+        </div>
+        <button type="submit" class="btn btn-outline-success">Save</button>
+        <a href="{% url 'lcpriority_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Inspection Documents{% endblock %}
+{% block content %}
+<!-- เพิ่มใน <head> หรือ <style> ของ base.html หรือในไฟล์นี้ -->
+<style>
+.blinking {
+    animation: blinker 1.2s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+}
+</style>
+<div class="container mt-4">
+    <h1 class="text-center">INSPECTION DOCUMENT LIST</h1>
+
+    <!-- เลือกโปรเจกต์ -->
+    <form method="get" class="mb-4">
+        <label for="project_id">Select Project:</label>
+        <select name="project_id" id="project_id" class="form-control" onchange="this.form.submit()">
+            <option value="">-- Select Project --</option>
+            {% for project in projects %}
+            <option value="{{ project.id }}" {% if selected_project == project.id|stringformat:"s" %}selected{% endif %}>
+                {{ project.pjno }} - {{ project.pjname }}
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if selected_project %}
+    <a href="{% url 'inspdoc_create' %}?project_id={{ selected_project }}" class="btn btn-outline-success mb-3 blinking">
+        + Add New Inspection Document
+    </a>
+    <form method="get" class="mb-4">
+        <input type="hidden" name="project_id" value="{{ selected_project }}">
+        <div class="form-group">
+            <label for="search_insp_no">Search Inspection No:</label>
+            <div class="d-flex">
+                <input type="text" name="search_insp_no" id="search_insp_no" class="form-control me-2" value="{{ search_insp_no }}" placeholder="Enter Inspection No">
+                <button type="submit" class="btn btn-sm btn-outline-primary me-2">Search</button>
+                <a href="?project_id={{ selected_project }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Inspection No</th>
+                <th>Type</th>
+                <th>Date</th>                
+                <th>File</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for doc in inspdoc_list %}
+        <tr>
+            <td>{{ forloop.counter0|add:inspdoc_list.start_index }}</td>
+            <td>{{ doc.insp_no }}</td>
+            <td>{{ doc.insp_type }}</td>
+            <td>{{ doc.insp_date }}</td>            
+            <td>
+                {% if doc.insp_file %}
+                    <a href="{{ doc.insp_file.url }}" target="_blank">View</a>
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'inspdoc_update' doc.id %}?project_id={{ selected_project }}" class="btn btn-outline-primary btn-sm">Edit</a>
+                <a href="{% url 'inspdoc_delete' doc.id %}?project_id={{ selected_project }}" class="btn btn-outline-danger btn-sm">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" class="text-center">No inspection documents found.</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if inspdoc_list %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if inspdoc_list.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project }}&search_insp_no={{ search_insp_no }}&page={{ inspdoc_list.previous_page_number }}">Previous</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+            {% endif %}
+
+            {% for num in inspdoc_list.paginator.page_range %}
+                {% if num >= inspdoc_list.number|add:'-2' and num <= inspdoc_list.number|add:'2' %}
+                <li class="page-item {% if inspdoc_list.number == num %}active{% endif %}">
+                    <a class="page-link" href="?project_id={{ selected_project }}&search_insp_no={{ search_insp_no }}&page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if inspdoc_list.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project }}&search_insp_no={{ search_insp_no }}&page={{ inspdoc_list.next_page_number }}">Next</a>
+            </li>
+            {% else %}
+            <li class="page-item disabled"><span class="page-link">Next</span></li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% endif %}
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

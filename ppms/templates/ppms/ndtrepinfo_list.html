@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">NDT REPORT LIST</h1> 
+
+    <div class="mb-3 text-start">
+        {% if selected_project %}
+            <span class="text-muted">
+                Project: <strong>{{ selected_project.pjno }}</strong> - {{ selected_project.pjname }}
+                {% if ndtrepinfos and ndtrepinfos.0.ndt_no.dwgno.ctr and not request.user.is_superuser %}
+                    <span class="ms-2">
+                        Contractor: <strong>{{ ndtrepinfos.0.ndt_no.dwgno.ctr.sub_con_no }}</strong> - {{ ndtrepinfos.0.ndt_no.dwgno.ctr.sub_con_name }}
+                    </span>
+                {% endif %}
+            </span>
+        {% else %}
+            <span class="text-muted">
+                {% if projects|length == 1 %}
+                    Project: <strong>{{ projects.0.pjno }}</strong> - {{ projects.0.pjname }}
+                    {% if ndtrepinfos and ndtrepinfos.0.ndt_no.dwgno.ctr and not request.user.is_superuser %}
+                        <span class="ms-2">
+                            Contractor: <strong>{{ ndtrepinfos.0.ndt_no.dwgno.ctr.sub_con_no }}</strong> - {{ ndtrepinfos.0.ndt_no.dwgno.ctr.sub_con_name }}
+                        </span>
+                    {% endif %}
+                {% else %}
+                    You have access to multiple projects. Please contact the system administrator if you need to filter the data.
+                {% endif %}
+            </span>
+        {% endif %}
+    </div>
+    <div class="mb-3 text-end">
+        <a href="{% url 'ndtrepinfo_export_csv' %}?{{ request.GET.urlencode }}" class="btn btn-outline-success">
+            <i class="bi bi-file-earmark-spreadsheet"></i> Export
+        </a>
+        <a href="{% url 'ndtinfo_list' %}" class="btn btn-gradient">NDT list</a>
+    <style>
+    /* ...existing code... */
+    .btn-gradient {
+        background: linear-gradient(135deg, #010416, #4019ac);
+        color: #fff;
+        border: none;
+        font-weight: bold;
+    }
+    .btn-gradient:hover, .btn-gradient:focus {
+        background: linear-gradient(135deg, #4019ac, #010416);
+        color: #ffdd57;
+    }
+    </style>
+
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <!-- Select column removed -->
+                            <th>ID</th>
+                            <th style="position:relative;">
+                                <span id="dwgno-search-label" style="cursor:pointer;">
+                                    Drawing No <i class="bi bi-search" style="color:#0d6efd;"></i>
+                                </span>
+                                <div id="dwgno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                    <form method="get" action="{% url 'ndtrepinfo_list' %}" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                        {% if selected_contractor %}
+                                            <input type="hidden" name="contractor_id" value="{{ selected_contractor.id }}">
+                                        {% endif %}
+                                        {% if search_jointno %}
+                                            <input type="hidden" name="search_jointno" value="{{ search_jointno }}">
+                                        {% endif %}
+                                        {% if search_ndtno %}
+                                            <input type="hidden" name="search_ndtno" value="{{ search_ndtno }}">
+                                        {% endif %}
+                                        {% if search_report_no %}
+                                            <input type="hidden" name="search_report_no" value="{{ search_report_no }}">
+                                        {% endif %}
+                                        <input type="text" name="search_dwgno" value="{{ search_dwgno|default:'' }}" placeholder="Search Drawing No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                        {% if search_dwgno %}
+                                            <a href="{% url 'ndtrepinfo_list' %}?{% if selected_contractor %}contractor_id={{ selected_contractor.id }}{% endif %}{% if search_jointno %}{% if selected_contractor %}&{% endif %}search_jointno={{ search_jointno }}{% endif %}{% if search_ndtno %}{% if selected_contractor or search_jointno %}&{% endif %}search_ndtno={{ search_ndtno }}{% endif %}{% if search_report_no %}{% if selected_contractor or search_jointno or search_ndtno %}&{% endif %}search_report_no={{ search_report_no }}{% endif %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function() {
+                                        var label = document.getElementById('dwgno-search-label');
+                                        var popup = document.getElementById('dwgno-search-popup');
+                                        if(label && popup) {
+                                            label.addEventListener('click', function(e) {
+                                                popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                                if (popup.style.display === 'block') {
+                                                    popup.querySelector('input').focus();
+                                                }
+                                                e.stopPropagation();
+                                            });
+                                            document.addEventListener('click', function(e) {
+                                                if (!popup.contains(e.target) && e.target !== label) {
+                                                    popup.style.display = 'none';
+                                                }
+                                            });
+                                        }
+                                    });
+                                </script>
+                            </th>
+                            <th style="position:relative;">
+                                <span id="jointno-search-label" style="cursor:pointer;">
+                                    Joint No <i class="bi bi-search" style="color:#0d6efd;"></i>
+                                </span>
+                                <div id="jointno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                    <form method="get" action="{% url 'ndtrepinfo_list' %}" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                        {% if selected_contractor %}
+                                            <input type="hidden" name="contractor_id" value="{{ selected_contractor.id }}">
+                                        {% endif %}
+                                        {% if search_dwgno %}
+                                            <input type="hidden" name="search_dwgno" value="{{ search_dwgno }}">
+                                        {% endif %}
+                                        {% if search_ndtno %}
+                                            <input type="hidden" name="search_ndtno" value="{{ search_ndtno }}">
+                                        {% endif %}
+                                        {% if search_report_no %}
+                                            <input type="hidden" name="search_report_no" value="{{ search_report_no }}">
+                                        {% endif %}
+                                        <input type="text" name="search_jointno" value="{{ search_jointno|default:'' }}" placeholder="Search Joint No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                        {% if search_jointno %}
+                                            <a href="{% url 'ndtrepinfo_list' %}?{% if selected_contractor %}contractor_id={{ selected_contractor.id }}{% endif %}{% if search_dwgno %}{% if selected_contractor %}&{% endif %}search_dwgno={{ search_dwgno }}{% endif %}{% if search_ndtno %}{% if selected_contractor or search_dwgno %}&{% endif %}search_ndtno={{ search_ndtno }}{% endif %}{% if search_report_no %}{% if selected_contractor or search_dwgno or search_ndtno %}&{% endif %}search_report_no={{ search_report_no }}{% endif %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function() {
+                                        var label = document.getElementById('jointno-search-label');
+                                        var popup = document.getElementById('jointno-search-popup');
+                                        if(label && popup) {
+                                            label.addEventListener('click', function(e) {
+                                                popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                                if (popup.style.display === 'block') {
+                                                    popup.querySelector('input').focus();
+                                                }
+                                                e.stopPropagation();
+                                            });
+                                            document.addEventListener('click', function(e) {
+                                                if (!popup.contains(e.target) && e.target !== label) {
+                                                    popup.style.display = 'none';
+                                                }
+                                            });
+                                        }
+                                    });
+                                </script>
+                            </th>
+                            <th style="position:relative;">
+                                <span id="ndtno-search-label" style="cursor:pointer;">
+                                    NDT No <i class="bi bi-search" style="color:#0d6efd;"></i>
+                                </span>
+                                <div id="ndtno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                    <form method="get" action="{% url 'ndtrepinfo_list' %}" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                        {% if selected_contractor %}
+                                            <input type="hidden" name="contractor_id" value="{{ selected_contractor.id }}">
+                                        {% endif %}
+                                        {% if search_dwgno %}
+                                            <input type="hidden" name="search_dwgno" value="{{ search_dwgno }}">
+                                        {% endif %}
+                                        {% if search_jointno %}
+                                            <input type="hidden" name="search_jointno" value="{{ search_jointno }}">
+                                        {% endif %}
+                                        {% if search_report_no %}
+                                            <input type="hidden" name="search_report_no" value="{{ search_report_no }}">
+                                        {% endif %}
+                                        <input type="text" name="search_ndtno" value="{{ search_ndtno|default:'' }}" placeholder="Search NDT No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                        {% if search_ndtno %}
+                                            <a href="{% url 'ndtrepinfo_list' %}?{% if selected_contractor %}contractor_id={{ selected_contractor.id }}{% endif %}{% if search_dwgno %}{% if selected_contractor %}&{% endif %}search_dwgno={{ search_dwgno }}{% endif %}{% if search_jointno %}{% if selected_contractor or search_dwgno %}&{% endif %}search_jointno={{ search_jointno }}{% endif %}{% if search_report_no %}{% if selected_contractor or search_dwgno or search_jointno %}&{% endif %}search_report_no={{ search_report_no }}{% endif %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function() {
+                                        var label = document.getElementById('ndtno-search-label');
+                                        var popup = document.getElementById('ndtno-search-popup');
+                                        if(label && popup) {
+                                            label.addEventListener('click', function(e) {
+                                                popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                                if (popup.style.display === 'block') {
+                                                    popup.querySelector('input').focus();
+                                                }
+                                                e.stopPropagation();
+                                            });
+                                            document.addEventListener('click', function(e) {
+                                                if (!popup.contains(e.target) && e.target !== label) {
+                                                    popup.style.display = 'none';
+                                                }
+                                            });
+                                        }
+                                    });
+                                </script>
+                            </th>
+                            <th>NDT Method</th>
+                            <th style="position:relative;">
+                                <span id="reportno-search-label" style="cursor:pointer;">
+                                    Report No <i class="bi bi-search" style="color:#0d6efd;"></i>
+                                </span>
+                                <div id="reportno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                    <form method="get" action="{% url 'ndtrepinfo_list' %}" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                        {% if selected_contractor %}
+                                            <input type="hidden" name="contractor_id" value="{{ selected_contractor.id }}">
+                                        {% endif %}
+                                        {% if search_dwgno %}
+                                            <input type="hidden" name="search_dwgno" value="{{ search_dwgno }}">
+                                        {% endif %}
+                                        {% if search_jointno %}
+                                            <input type="hidden" name="search_jointno" value="{{ search_jointno }}">
+                                        {% endif %}
+                                        {% if search_ndtno %}
+                                            <input type="hidden" name="search_ndtno" value="{{ search_ndtno }}">
+                                        {% endif %}
+                                        <input type="text" name="search_report_no" value="{{ search_report_no|default:'' }}" placeholder="Search Report No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                        {% if search_report_no %}
+                                            <a href="{% url 'ndtrepinfo_list' %}?{% if selected_contractor %}contractor_id={{ selected_contractor.id }}{% endif %}{% if search_dwgno %}{% if selected_contractor %}&{% endif %}search_dwgno={{ search_dwgno }}{% endif %}{% if search_jointno %}{% if selected_contractor or search_dwgno %}&{% endif %}search_jointno={{ search_jointno }}{% endif %}{% if search_ndtno %}{% if selected_contractor or search_dwgno or search_jointno %}&{% endif %}search_ndtno={{ search_ndtno }}{% endif %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function() {
+                                        var label = document.getElementById('reportno-search-label');
+                                        var popup = document.getElementById('reportno-search-popup');
+                                        if(label && popup) {
+                                            label.addEventListener('click', function(e) {
+                                                popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                                if (popup.style.display === 'block') {
+                                                    popup.querySelector('input').focus();
+                                                }
+                                                e.stopPropagation();
+                                            });
+                                            document.addEventListener('click', function(e) {
+                                                if (!popup.contains(e.target) && e.target !== label) {
+                                                    popup.style.display = 'none';
+                                                }
+                                            });
+                                        }
+                                    });
+                                </script>
+                            </th>
+                            <th>NDT Result</th>
+                            <th>Total Films</th>
+                            <th>Accepted</th>
+                            <th>Rejected</th>
+                            <th>Accept %</th>
+                            <th>Reject %</th>
+                            <th>Report</th>
+                            <th>Date</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in ndtrepinfos %}
+                        <tr>
+                            <!-- Select column removed -->
+                            <td>{{ report.id }}</td>
+                            <td>{{ report.ndt_no.dwgno.dwgno }}</td>
+                            <td>{{ report.ndt_no.jointno.jointno }}</td>
+                            <td>{{ report.ndt_no.ndt_no }}</td>
+                            <td>{{ report.ndt_no.ndt_method }}</td>
+                            <td>{{ report.report_no }}</td>
+                            <td>
+                                <span class="ndt-result
+                                    {% if report.ndt_result == 'Failed' %}ndt-result-failed
+                                    {% elif report.ndt_result == 'Passed' %}ndt-result-passed
+                                    {% endif %}">
+                                    {{ report.ndt_result }}
+                                </span>
+                            </td>
+                            <td>{{ report.tot_film }}</td>
+                            <td>{{ report.tot_accpt }}</td>
+                            <td>{{ report.tot_reject }}</td>
+                            <td>{{ report.percent_accpt }}</td>
+                            <td>{{ report.percent_reject }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    {% if report.report_file %}
+                                        <a href="{{ report.report_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary report-btn">
+                                            <i class="bi bi-file-ear"></i> View
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted small">No File</span>
+                                    {% endif %}
+                                    <a href="{% url 'ndtrepinfo_file_edit' report.pk %}" class="btn btn-sm btn-outline-warning report-btn" title="Edit: Upload or change report file only">
+                                        <i class="bi bi-pencil-square"></i> Edit File
+                                    </a>
+                                </div>
+                            </td>
+                            <td>{{ report.report_date }}</td>
+                            <td>
+                                <div class="d-flex justify-content-center gap-2">
+                                    {% if request.user.is_superuser %}
+                                        <a href="{% url 'ndtrepinfo_update' report.pk %}" class="btn btn-sm btn-outline-warning" title="Edit all fields">
+                                            <i class="bi bi-pencil-square"></i> Edit
+                                        </a>
+                                        
+                                        <a href="{% url 'ndtrepinfo_delete' report.pk %}" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-trash"></i> Delete
+                                        </a>
+                                        {% if report.ndt_result == 'Failed' %}
+                                            <span class="text-danger ms-2">
+                                                <i class="bi bi-lock-fill"></i> {{ report.ndt_result }} - Actions Locked
+                                            </span>
+                                        {% elif report.ndt_result == 'Passed' %}
+                                            <span class="text-success ms-2">
+                                                <i class="bi bi-lock-fill"></i> {{ report.ndt_result }} - Actions Locked
+                                            </span>
+                                        {% endif %}
+                                    {% else %}
+                                        {% if report.ndt_result == 'Failed' %}
+                                            <span class="text-danger">
+                                                <i class="bi bi-lock-fill"></i> {{ report.ndt_result }} - Actions Locked
+                                                
+                                            </span>
+                                        {% elif report.ndt_result == 'Passed' %}
+                                            <span class="text-success">
+                                                <i class="bi bi-lock-fill"></i> {{ report.ndt_result }} - Actions Locked
+                                                
+                                            </span>
+                                        {% else %}
+                                            <a href="{% url 'ndtrepinfo_update' report.pk %}" class="btn btn-sm btn-outline-warning" title="Edit all fields">
+                                                <i class="bi bi-pencil-square"></i> Edit
+                                            </a>
+                                            <a href="{% url 'ndtrepinfo_file_edit' report.pk %}" class="btn btn-sm btn-outline-warning ms-2" title="Edit: Upload or change report file only">
+                                                <i class="bi bi-pencil-square"></i> Edit File
+                                            </a>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="16" class="text-center">No reports found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+    </div>
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endblock %}
+{% block extra_js %}
+
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+
+{% endblock %}

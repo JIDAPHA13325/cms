@@ -1,0 +1,99 @@
+<!-- filepath: d:\DJ\cmsgcme\templates\meet_the_team.html -->
+{% extends "base.html" %}
+{% block title %}Meet the Team{% endblock %}
+{% block content %}
+<!DOCTYPE html>
+<html>
+<head>
+   <style>
+        .center {
+            text-align: center;
+            font-size: 24px; /* ปรับขนาดตัวอักษร */
+            font-weight: bold; /* ทำให้ตัวอักษรหนาขึ้น */
+        }
+    </style>
+</head>
+<body>
+
+    <h2 class="center">Meet the Team</h2>
+   
+  <div style="max-width:700px;margin:32px auto 0 auto;">
+    <p>
+        This initiative was developed by <strong>GCME</strong> and <strong>TPX</strong> teams under the <strong>Engineering Co-Pilot 2025 Program : Smart Construction</strong> program, as detailed below:
+    </p>
+    <div style="margin-bottom:18px;">
+        <strong>Initiative Name:</strong> E-Welding Material of Construction Tracking System (EWP Project)<br>
+        <strong>Champion:</strong> Khun Direk M <span style="color:#2980b9;">&lt;E-PO-CM&gt;</span>
+    </div>
+    <div style="margin-bottom:18px;">
+        <strong>1. Initiative Team Members for Smart Construction:</strong>
+        <table style="width:100%;border-collapse:collapse;background:#fafbfc;">
+            <thead>
+                <tr style="background:#f0f4f8;">
+                    <th style="padding:8px 6px;border:1px solid #e1e4e8;">ID</th>
+                    <th style="padding:8px 6px;border:1px solid #e1e4e8;">Name</th>
+                    <th style="padding:8px 6px;border:1px solid #e1e4e8;">Role</th>
+                    <th style="padding:8px 6px;border:1px solid #e1e4e8;">Group</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td style="border:1px solid #e1e4e8;">1</td><td>Sakda T</td><td>Project Leader</td><td>&lt;TP-MP-TM&gt;</td></tr>
+                <tr><td style="border:1px solid #e1e4e8;">2</td><td>Chatpong S</td><td>Member</td><td>&lt;TP-MP-DM&gt;</td></tr>
+                <tr><td style="border:1px solid #e1e4e8;">3</td><td>Angcana W</td><td>Member</td><td>&lt;TP-MP-TM&gt;</td></tr>
+                <tr><td style="border:1px solid #e1e4e8;">4</td><td>Nattakarn P</td><td>Member</td><td>&lt;TP-MP-TM&gt;</td></tr>
+                <tr><td style="border:1px solid #e1e4e8;">5</td><td>Amorn Sa</td><td>Member</td><td>&lt;TP-MP-TM&gt;</td></tr>
+                <tr><td style="border:1px solid #e1e4e8;">6</td><td>Direk M</td><td>Member</td><td>&lt;E-PO-CM&gt;</td></tr>
+                <tr><td style="border:1px solid #e1e4e8;">7</td><td>Thongchai Y</td><td>Member</td><td>&lt;E-PO-CM&gt;</td></tr>
+                <tr><td style="border:1px solid #e1e4e8;">8</td><td>Voravit W</td><td>Member</td><td>&lt;TP-PM-CC&gt;</td></tr>
+                <tr><td style="border:1px solid #e1e4e8;">9</td><td>Ratanapong W</td><td>Facilitator</td><td>&lt;TP-PM-CC&gt;</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div style="margin-bottom:18px;">
+        <strong>2. Supporters:</strong>
+        <ul style="margin:8px 0 0 18px;">
+            <li>Chainarong W<span style="color:#2980b9;">&lt;E-PO-CM&gt;</span></li>
+            <li>Chayut S <span style="color:#2980b9;">&lt;TP-PQ-AI&gt;</span></li>          
+            <li>Chatchai J <span style="color:#2980b9;">&lt;E-PO-CM&gt;</span></li>          
+            
+        </ul>
+    </div>
+    <div style="margin-bottom:8px;">
+        <strong>3. E-Welding User Manual</strong>
+        <ul style="margin:8px 0 0 18px;">
+            <li>Manual</li>
+            <li><a href="/media/uploads/weldjointprocedure.pdf" target="_blank">Reference</a></li>
+            <li><a href="/media/uploads/pre_topic.pdf" target="_blank">Topic</a></li>
+        </ul>
+    </div>
+    <div>
+        <strong>4. E-Welding Training</strong>
+        <ul style="margin:8px 0 0 18px;">
+            <li>Training Video</li>
+            <li>Training Document</li>
+    </div>
+</div>
+<br>
+</body>
+<!-- ...existing code... -->
+<!-- ...existing code... -->
+<br>
+<div class="blinking enhanced-font" style="text-align:center;font-weight:bold;font-size:18px;">
+    Enhanced by GCME E-PO-CM + AI Technology
+</div>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@700&display=swap');
+.enhanced-font {
+    font-family: 'Roboto', Arial, sans-serif;
+}
+.blinking {
+    animation: blinker 1.5s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+}
+</style>
+<!-- ...existing code... -->
+</html>
+
+{% endblock %}

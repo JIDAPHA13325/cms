@@ -1,0 +1,125 @@
+<!-- filepath: d:\DJ\cmsgcme\pjms\templates\pjms\pjinfo_list.html -->
+{% extends "base.html" %}
+{% block title %}Project List{% endblock %}
+{% load static %}
+{% block content %}
+<div class="container mt-5">
+   
+    <h1 class="mb-4 text-center">PROJECT LIST</h1>
+    <div class="d-flex justify-content-between align-items-center mb-4">        
+        <form class="d-flex" method="GET" action="">
+            <input class="form-control me-2" type="search" name="search" placeholder="Search Projects" aria-label="Search" value="{{ request.GET.search }}" style="min-width: calc(400px + 2cm);">
+            <button class="btn btn-outline-secondary" type="submit">Search</button>
+        </form>
+        <a href="{% url 'pjinfo_create' %}" class="btn btn-outline-primary blinking">
+    <i class="bi bi-plus-circle"></i> Add New Project
+</a>
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-light text-dasker"> 
+                <tr>
+                    <th>ID</th>
+                    <th>Project Name</th>
+                    <th>Project No</th>
+                    <th>Client</th>
+                    <th>Start Date</th>
+                    <th>Finish Date</th>
+                    <th>Approved By</th>
+                   
+                    <th class= "text-center" >Status</th>
+                    <th class= "text-center">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for project in projects %}
+                <tr>
+                    <td class="text-center">{{ forloop.counter }}</td>
+                    <td>{{ project.pjname }}</td>
+                    <td>{{ project.pjno }}</td>
+                    <td>{{ project.client }}</td>
+                    <td>{{ project.start_date }}</td>
+                    <td>{{ project.finish_date }}</td>                  
+                    <td>{{ project.approved_by}}</td>                   
+                    <td class="text-center">
+                        <span class="badge 
+                            {% if project.status == 'approved' %} bg-success 
+                            {% elif project.status == 'pending' %} bg-warning 
+                            {% elif project.status == 'rejected' %} bg-danger 
+                            {% endif %}">
+                            {{ project.status|title }}
+                        </span>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center gap-2">
+                            <!-- ปุ่ม Approve -->
+                            {% if perms.pjms.can_approve_project and project.status == 'pending' %}
+                                <a href="{% url 'approve_project' project.pk %}" class="btn btn-outline-success">
+                                    <i class="bi bi-check-circle"></i> Approve
+                                </a>
+                            {% endif %}
+                            
+                            <!-- ปุ่ม Edit -->
+                            {% if project.status != 'approved' or request.user.is_superuser %}
+                                <a href="{% url 'pjinfo_update' project.pk %}" class="btn btn-outline-warning">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                            {% endif %}
+                            
+                            <!-- ปุ่ม Delete -->
+                            {% if project.status != 'approved' or request.user.is_superuser %}
+                                <a href="{% url 'pjinfo_delete' project.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center text-muted">No projects found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if projects.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ projects.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ projects.number }} of {{ projects.paginator.num_pages }}</span>
+            </li>
+            {% if projects.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ projects.next_page_number }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ projects.paginator.num_pages }}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+
+<!-- เพิ่ม Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+<!-- เพิ่ม Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

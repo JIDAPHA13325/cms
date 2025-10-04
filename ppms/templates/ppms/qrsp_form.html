@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block content %}
+<H1 class="text-center">PIPE SPOOL LOCATION</H1>
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="form-group">
+        <label for="latitude">Latitude:</label>
+        <input type="text" id="latitude" name="latitude" class="form-control" value="{{ form.instance.latitude|default:'' }}" readonly>
+    </div>
+    <div class="form-group">
+        <label for="longitude">Longitude:</label>
+        <input type="text" id="longitude" name="longitude" class="form-control" value="{{ form.instance.longitude|default:'' }}" readonly>
+    </div>
+    <button type="button" class="btn btn-outline-info mt-3" onclick="getCurrentLocation()">Get Current Location</button>
+    <div id="map" style="height: 400px; width: 100%; margin-top: 20px;"></div>
+    <button type="submit" class="btn btn-outline-success mt-3">Save</button>
+    <a href="{% url 'qrsp_list' %}" class="btn btn-outline-secondary mt-3">Cancel</a>
+</form>
+
+<!-- Leaflet.js สำหรับ OpenStreetMap -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // กำหนดตำแหน่งเริ่มต้น (สามารถเปลี่ยนได้)
+    const initialLat = {{ form.instance.latitude|default:13.736717 }};
+    const initialLng = {{ form.instance.longitude|default:100.523186 }};
+    const map = L.map('map').setView([initialLat, initialLng], 13);
+
+    // เพิ่มแผนที่จาก OpenStreetMap
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+    }).addTo(map);
+
+    // เพิ่ม Marker บนแผนที่
+    const marker = L.marker([initialLat, initialLng], { draggable: true }).addTo(map);
+
+    // ฟังก์ชันสำหรับอัปเดต Latitude และ Longitude
+    function updateLatLng(lat, lng) {
+        document.getElementById('latitude').value = lat.toFixed(6);
+        document.getElementById('longitude').value = lng.toFixed(6);
+        marker.setLatLng([lat, lng]); // ย้าย Marker ไปยังตำแหน่งใหม่
+        map.setView([lat, lng], 13); // ซูมแผนที่ไปยังตำแหน่งใหม่
+    }
+
+    // อัปเดต Latitude และ Longitude เมื่อ Marker ถูกลาก
+    marker.on('dragend', function (event) {
+        const position = marker.getLatLng();
+        updateLatLng(position.lat, position.lng);
+    });
+
+    // ฟังก์ชันสำหรับดึงตำแหน่งปัจจุบันของผู้ใช้
+    function getCurrentLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (position) {
+                const lat = position.coords.latitude;
+                const lng = position.coords.longitude;
+                updateLatLng(lat, lng); // อัปเดตตำแหน่ง
+            }, function (error) {
+                alert("Unable to retrieve your location. Please check your browser settings.");
+            });
+        } else {
+            alert("Geolocation is not supported by this browser.");
+        }
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">DRAWING INFORMATION</h1>
+    <form method="POST" class="row g-3" id="dwg-form">
+        {% csrf_token %}
+        <div class="col-md-6">
+            <label for="id_pjno" class="form-label">Project</label>
+            {{ form.pjno }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_ctr" class="form-label">Contractor</label>
+            {{ form.ctr }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_dwgno" class="form-label">Drawing Number</label> 
+            {{ form.dwgno }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_areaUnit" class="form-label">Area Unit</label>
+            {{ form.areaUnit }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_pidNo" class="form-label">PID Number</label>
+            {{ form.pidNo }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_lineno" class="form-label">Line Number</label>
+            {{ form.lineno }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_lineclass" class="form-label">Line Class</label>
+            {{ form.lineclass }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_shtno" class="form-label">Sheet Number</label>
+            {{ form.shtno }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_revno" class="form-label">Revision Number</label>
+            {{ form.revno }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_insu_type" class="form-label">Insulation Type</label>
+            {{ form.insu_type }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_test_media" class="form-label">Test Media</label>
+            {{ form.test_media }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_test_prs" class="form-label">Test Pressure</label>
+            {{ form.test_prs}}
+        </div>
+        <div class="col-md-6">
+            <label for="id_fluid" class="form-label">Fluid</label>
+            {{ form.fluid }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_paintcode" class="form-label">Paint Code</label>
+            {{ form.paintcode }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_linetype" class="form-label">Line Type</label>
+            {{ form.linetype }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_str_catg" class="form-label">Stress Category</label>
+            {{ form.str_catg }}
+        </div>
+        <div class="col-md-6">
+            <label for="id_calc_no" class="form-label">Calculation Number</label>
+            {{ form.calc_no }}
+        </div>
+        <div class="col-12">
+            <button type="submit" class="btn btn-outline-primary" id="saveBtn">Save</button>
+            <a href="{% url 'dwginfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // กำหนดลำดับฟิลด์
+    const fieldIds = [
+        'id_pjno','id_ctr', 'id_dwgno', 'id_areaUnit', 'id_pidNo', 'id_lineno',
+        'id_lineclass', 'id_shtno', 'id_revno', 'id_insu_type', 'id_test_media','id_test_prs', 'id_fluid', 'id_paintcode', 'id_linetype', 'id_str_catg', 'id_calc_no'
+    ];
+    const fields = fieldIds.map(id => document.getElementById(id));
+    const saveBtn = document.getElementById('saveBtn');
+
+    // ปิดทุกฟิลด์ยกเว้นตัวแรก
+    fields.forEach((f, i) => { if (f && i !== 0) { f.disabled = true; } });
+
+    // ไล่ enable ทีละฟิลด์เมื่อกรอกครบ
+    fields.forEach((f, i) => {
+        if (!f || i === 0) return;
+        fields[i-1].addEventListener('change', function() {
+            if (fields[i-1].value) {
+                f.disabled = false;
+            } else {
+                for (let j = i; j < fields.length; j++) {
+                    if (fields[j]) {
+                        fields[j].disabled = true;
+                        fields[j].value = '';
+                    }
+                }
+            }
+            checkAllFilled();
+        });
+        f.addEventListener('change', checkAllFilled);
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('Please fill the previous field first.');
+                f.blur();
+            }
+        });
+    });
+
+    // Check if all fields are filled, then blink Save button
+    function checkAllFilled() {
+        if (fields.every(f => f && f.value)) {
+            saveBtn.classList.add('blinking');
+        } else {
+            saveBtn.classList.remove('blinking');
+        }
+    }
+    // Initial check
+    checkAllFilled();
+});
+</script>
+
+
+{% endblock %}

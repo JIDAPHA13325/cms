@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5"> 
+    <div class="card">
+        <div class="card-header" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+            <h5 class="card-title mb-0">{{ title }}</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" class="row g-3" id="ndtRepForm">
+                {% csrf_token %}
+                
+                <!-- NDT Number - Read Only -->
+                <div class="col-md-6">
+                    <label for="{{ form.ndt_no.id_for_label }}" class="form-label">
+                        NDT Number
+                    </label>
+                    {{ form.ndt_no }}
+                    <input type="hidden" name="ndt_no" value="{{ form.ndt_no.value }}">
+                    <input type="hidden" id="ndt_method_hidden" value="{{ form.instance.ndt_no.ndt_method }}">
+                </div>
+             
+
+                <!-- Report No. (Step 1) -->
+                <div class="col-md-6">
+                    <label for="{{ form.report_no.id_for_label }}" class="form-label">Report No.</label>
+                    {{ form.report_no }}
+                    {% if form.report_no.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.report_no.errors }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- NDT Result Status (ไม่รวมใน step-by-step) -->
+                <div class="col-md-6">
+                    <label for="{{ form.ndt_result.id_for_label }}" class="form-label">NDT Result</label>
+                    {{ form.ndt_result }}
+                    {% if form.ndt_result.errors %}
+                    <div class="invalid-feedback d-block">
+                        {{ form.ndt_result.errors }}
+                    </div>
+                    {% endif %}
+                    <div id="ndtWarning" class="alert alert-warning mt-2 d-none">
+                        <i class="bi bi-exclamation-triangle"></i> Please change NDT Result from Pending status before saving
+                    </div>
+                </div>
+
+                <!-- Other Fields (Step-by-step, disabled จนกว่าจะถึงลำดับ) -->
+                {% for field in form %}
+                    {% if field.name not in 'ndt_no,ndt_result,report_no' %}
+                    <div class="col-md-6">
+                        <label for="{{ field.id_for_label }}" class="form-label">
+                            {{ field.label }}
+                            {% if field.field.required %}
+                            <span class="text-danger">*</span>
+                            {% endif %}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="form-text">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="invalid-feedback d-block">
+                            {{ field.errors }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+                <div class="col-12">
+                    <hr>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'ndtinfo_list' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-circle me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-outline-primary" id="saveButton">
+                            <i class="bi bi-save me-1"></i>Save
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const totFilm = document.getElementById('id_tot_film');
+    const totAccpt = document.getElementById('id_tot_accpt');
+    const ndtMethod = document.getElementById('ndt_method_hidden');
+    const ndtResult = document.getElementById('id_ndt_result');
+    const form = document.getElementById('ndtRepForm');
+    const saveButton = document.getElementById('saveButton');
+
+    function toggleFilmFields() {
+    // อ่านค่า ndt_method จาก hidden field
+    const method = ndtMethod ? ndtMethod.value.trim().toUpperCase() : '';
+    const isRT = ['RT', 'RT-BF', 'RT-AF','RT-SR'].includes(method);
+    if (totFilm) {
+        totFilm.disabled = !isRT;
+        if (!isRT) totFilm.value = '';
+    }
+    if (totAccpt) {
+        totAccpt.disabled = !isRT;
+        if (!isRT) totAccpt.value = '';
+    }
+}
+
+    // เรียกทันทีหลังโหลดหน้า
+    toggleFilmFields();
+
+    // ป้องกัน browser enable ช่อง input อัตโนมัติ (เช่น autofill)
+    if (totFilm) totFilm.autocomplete = "off";
+    if (totAccpt) totAccpt.autocomplete = "off";
+
+    // Validate: ถ้า NDT Result เป็น Passed ต้อง tot_film = tot_accpt
+// ถ้า NDT Result เป็น Failed ต้อง tot_film > tot_accpt และ tot_accpt < tot_film
+function validatePassed() {
+    if (
+        ndtResult && ndtResult.value === 'Passed' &&
+        totFilm && totAccpt &&
+        totFilm.value !== '' && totAccpt.value !== '' &&
+        totFilm.value !== totAccpt.value
+    ) {
+        alert('If the NDT result is passed, the total number of films and total accepted must be equal.');
+        return false;
+    }
+    if (
+        ndtResult && ndtResult.value === 'Failed' &&
+        totFilm && totAccpt &&
+        totFilm.value !== '' && totAccpt.value !== ''
+    ) {
+        const film = parseInt(totFilm.value, 10);
+        const accpt = parseInt(totAccpt.value, 10);
+        if (accpt >= film) {
+            alert('If the NDT result is failed, the total accepted must be less than the total number of films and not equal.');
+            return false;
+        }
+    }
+    // ตรวจสอบกรณีที่กรอก Total Accept มากกว่า Total Film ในทุกกรณี
+    if (
+        totFilm && totAccpt &&
+        totFilm.value !== '' && totAccpt.value !== ''
+    ) {
+        const film = parseInt(totFilm.value, 10);
+        const accpt = parseInt(totAccpt.value, 10);
+        if (accpt > film) {
+            alert('Total Accept must not be greater than Total Film.');
+            return false;
+        }
+    }
+    return true;
+}
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (!validatePassed()) {
+                e.preventDefault();
+                if (totFilm) totFilm.focus();
+            }
+        });
+    }
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const ndtResult = document.getElementById('id_ndt_result');
+    const ndtWarning = document.getElementById('ndtWarning');
+
+    form.addEventListener('submit', function(e) {
+        if (ndtResult && ndtResult.value === 'Pending') {
+            e.preventDefault();
+            if (ndtWarning) {
+                ndtWarning.classList.remove('d-none');
+            }
+            ndtResult.focus();
+        } else {
+            if (ndtWarning) {
+                ndtWarning.classList.add('d-none');
+            }
+        }
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

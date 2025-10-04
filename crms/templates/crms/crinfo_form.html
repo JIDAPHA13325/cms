@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">
+        {% if form.instance.pk %}EDIT CONTRACTOR INFORMATION{% else %}CONTRACTOR INFORMATION{% endif %}
+    </h1>
+    <form method="POST" id="crinfo-form">
+        {% csrf_token %}
+        <div class="row">
+            <!-- คอลัมน์ซ้าย -->
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_pjno" class="form-label">Project Number</label>
+                    {{ form.pjno }}
+                </div>
+                <div class="mb-3">
+                    <label for="id_sub_con_no" class="form-label">Subcontractor No.</label>
+                    {{ form.sub_con_no }}
+                    {% if form.sub_con_no.errors %}
+                        <div class="alert alert-danger mt-2">
+                            {% for error in form.sub_con_no.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_location" class="form-label">Location</label>
+                    {{ form.location }}
+                </div>
+            </div>
+            <!-- คอลัมน์ขวา -->
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_sub_con_name" class="form-label">Subcontractor Name</label>
+                    {{ form.sub_con_name }}
+                </div>
+                <div class="mb-3">
+                    <label for="id_po_no" class="form-label">PO No.</label>
+                    {{ form.po_no }}
+                </div>
+                <div class="mb-3" style="display: none;">
+                    <label for="id_cr_status" class="form-label">Contractor Status</label>
+                    {{ form.cr_status }}
+                </div>
+            </div>
+        </div>
+        <div class="mt-4">
+            <button type="submit" class="btn btn-outline-primary" id="saveBtn">Save</button>
+            <a href="{% url 'crinfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ลำดับการกรอก: ซ้าย-ขวา (pjno -> sub_con_name -> sub_con_no -> po_no -> location)
+    const fieldIds = [
+        'id_pjno', 'id_sub_con_name', 'id_sub_con_no', 'id_po_no', 'id_location'
+    ];
+    const fields = fieldIds.map(id => document.getElementById(id));
+
+    // ปิดทุกฟิลด์ยกเว้นตัวแรก
+    fields.forEach((f, i) => { if (i !== 0) { f.disabled = true; } });
+
+    // ไล่ enable ทีละฟิลด์เมื่อกรอกครบ
+    fields.forEach((f, i) => {
+        if (i === 0) return;
+        fields[i-1].addEventListener('input', function() {
+            if (fields[i-1].value) {
+                fields[i].disabled = false;
+            } else {
+                for (let j = i; j < fields.length; j++) {
+                    fields[j].disabled = true;
+                    fields[j].value = '';
+                }
+            }
+        });
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('กรุณากรอกข้อมูลช่องก่อนหน้าให้ครบก่อน');
+                f.blur();
+            }
+        });
+    });
+});
+</script>
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ลำดับการกรอก: ซ้าย-ขวา (pjno -> sub_con_name -> sub_con_no -> po_no -> location)
+    const fieldIds = [
+        'id_pjno', 'id_sub_con_name', 'id_sub_con_no', 'id_po_no', 'id_location'
+    ];
+    const fields = fieldIds.map(id => document.getElementById(id));
+    const saveBtn = document.getElementById('saveBtn');
+
+    // Disable all fields except the first
+    fields.forEach((f, i) => { if (i !== 0) { f.disabled = true; } });
+
+    // Enable each field step-by-step
+    fields.forEach((f, i) => {
+        if (i === 0) return;
+        fields[i-1].addEventListener('input', function() {
+            if (fields[i-1].value) {
+                fields[i].disabled = false;
+            } else {
+                for (let j = i; j < fields.length; j++) {
+                    fields[j].disabled = true;
+                    fields[j].value = '';
+                }
+            }
+            checkAllFilled();
+        });
+        f.addEventListener('input', checkAllFilled);
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('กรุณากรอกข้อมูลช่องก่อนหน้าให้ครบก่อน');
+                f.blur();
+            }
+        });
+    });
+
+    // Check if all fields are filled, then blink Save button
+    function checkAllFilled() {
+        if (fields.every(f => f && f.value)) {
+            saveBtn.classList.add('blinking');
+        } else {
+            saveBtn.classList.remove('blinking');
+        }
+    }
+    // Initial check
+    checkAllFilled();
+});
+</script>
+{% endblock %}

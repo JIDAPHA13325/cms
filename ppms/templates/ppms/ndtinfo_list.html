@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+} 
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<!-- ใน <head> -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+
+<div class="container mt-5 text-center">
+    <h1>NDT LIST</h1>
+  
+  
+<div class="mb-3 text-start">
+    {% if selected_project %}
+        <span class="text-muted">
+            Project: <strong>{{ selected_project.pjno }}</strong> - {{ selected_project.pjname }}
+            {% if page_obj and page_obj.0.dwgno.ctr and not request.user.is_superuser %}
+                <span class="ms-2">
+                    Contractor: <strong>{{ page_obj.0.dwgno.ctr.sub_con_no }}</strong> - {{ page_obj.0.dwgno.ctr.sub_con_name }}
+                </span>
+            {% endif %}
+        </span>
+    {% else %}
+        <span class="text-muted">
+            {% if projects|length == 1 %}
+                Project: <strong>{{ projects.0.pjno }}</strong> - {{ projects.0.pjname }}
+                {% if page_obj and page_obj.0.dwgno.ctr and not request.user.is_superuser %}
+                    <span class="ms-2">
+                        Contractor: <strong>{{ page_obj.0.dwgno.ctr.sub_con_no }}</strong> - {{ page_obj.0.dwgno.ctr.sub_con_name }}
+                    </span>
+                {% endif %}
+            {% else %}
+                You have access to multiple projects. Please contact the system administrator if you need to filter the data.
+            {% endif %}
+        </span>
+    {% endif %}
+   
+</div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="flex-grow-1"></div>
+    <a href="{% url 'weldinfo_list' %}" class="btn btn-gradient" style="margin-right:1mm;">Welding list</a>
+<button type="button" id="exportSelected" class="btn btn-outline-success align-self-stretch ms-2" style="margin-right:3mm;">
+    <i class="bi bi-plus-circle"></i> Request
+</button>
+    
+    
+    <a href="{% url 'ndtrepinfo_export_csv' %}?{{ request.GET.urlencode }}" class="btn btn-outline-success me-2">
+        <i class="bi bi-file-earmark-spreadsheet"></i> Export
+    </a>
+      <style>
+    /* ...existing code... */
+    .btn-gradient {
+        background: linear-gradient(135deg, #010416, #4019ac);
+        color: #fff;
+        border: none;
+        font-weight: bold;
+    }
+    .btn-gradient:hover, .btn-gradient:focus {
+        background: linear-gradient(135deg, #4019ac, #010416);
+        color: #ffdd57;
+    }
+    </style>
+</div>
+
+ 
+<!-- Table -->
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead>
+            <tr>
+                <th>
+                    <input type="checkbox" id="selectAll" class="form-check-input">
+                </th>
+                <th style="position:relative;">
+                    <span id="dwgno-search-label" style="cursor:pointer;">
+                        Drawing No <i class="bi bi-search"></i>
+                    </span>
+                    <div id="dwgno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                        <form method="get" action="{% url 'ndtinfo_list' %}" style="margin:0; display:flex; gap:6px; align-items:center;">
+                            {% if selected_project %}
+                                <input type="hidden" name="project_id" value="{{ selected_project.id }}">
+                            {% endif %}
+                            {% if selected_contractor %}
+                                <input type="hidden" name="contractor_id" value="{{ selected_contractor.id }}">
+                            {% endif %}
+                            {% if search_jointno %}
+                                <input type="hidden" name="search_jointno" value="{{ search_jointno }}">
+                            {% endif %}
+                            {% if search_ndtno %}
+                                <input type="hidden" name="search_ndtno" value="{{ search_ndtno }}">
+                            {% endif %}
+                            <input type="text" name="search_dwgno" value="{{ search_dwgno|default:'' }}" placeholder="Search Drawing No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                            {% if search_dwgno %}
+                                <a href="{% url 'ndtinfo_list' %}?{% if selected_project %}project_id={{ selected_project.id }}{% endif %}{% if selected_contractor %}{% if selected_project %}&{% endif %}contractor_id={{ selected_contractor.id }}{% endif %}{% if search_jointno %}{% if selected_project or selected_contractor %}&{% endif %}search_jointno={{ search_jointno }}{% endif %}{% if search_ndtno %}{% if selected_project or selected_contractor or search_jointno %}&{% endif %}search_ndtno={{ search_ndtno }}{% endif %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </th>
+                    <th>Spool No</th>
+                    <th style="position:relative;">
+                        <span id="jointno-search-label" style="cursor:pointer;">
+                            Joint No <i class="bi bi-search"></i>
+                        </span>
+                        <div id="jointno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                            <form method="get" action="{% url 'ndtinfo_list' %}" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                {% if selected_project %}
+                                    <input type="hidden" name="project_id" value="{{ selected_project.id }}">
+                                {% endif %}
+                                {% if selected_contractor %}
+                                    <input type="hidden" name="contractor_id" value="{{ selected_contractor.id }}">
+                                {% endif %}
+                                {% if search_dwgno %}
+                                    <input type="hidden" name="search_dwgno" value="{{ search_dwgno }}">
+                                {% endif %}
+                                {% if search_ndtno %}
+                                    <input type="hidden" name="search_ndtno" value="{{ search_ndtno }}">
+                                {% endif %}
+                                <input type="text" name="search_jointno" value="{{ search_jointno|default:'' }}" placeholder="Search Joint No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                {% if search_jointno %}
+                                    <a href="{% url 'ndtinfo_list' %}?{% if selected_project %}project_id={{ selected_project.id }}{% endif %}{% if selected_contractor %}{% if selected_project %}&{% endif %}contractor_id={{ selected_contractor.id }}{% endif %}{% if search_dwgno %}{% if selected_project or selected_contractor %}&{% endif %}search_dwgno={{ search_dwgno }}{% endif %}{% if search_ndtno %}{% if selected_project or selected_contractor or search_dwgno %}&{% endif %}search_ndtno={{ search_ndtno }}{% endif %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </th>
+                    <th style="position:relative;">
+                        <span id="ndtno-search-label" style="cursor:pointer;">
+                            NDT No <i class="bi bi-search"></i>
+                        </span>
+                        <div id="ndtno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                            <form method="get" action="{% url 'ndtinfo_list' %}" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                {% if selected_project %}
+                                    <input type="hidden" name="project_id" value="{{ selected_project.id }}">
+                                {% endif %}
+                                {% if selected_contractor %}
+                                    <input type="hidden" name="contractor_id" value="{{ selected_contractor.id }}">
+                                {% endif %}
+                                {% if search_dwgno %}
+                                    <input type="hidden" name="search_dwgno" value="{{ search_dwgno }}">
+                                {% endif %}
+                                {% if search_jointno %}
+                                    <input type="hidden" name="search_jointno" value="{{ search_jointno }}">
+                                {% endif %}
+                                <input type="text" name="search_ndtno" value="{{ search_ndtno|default:'' }}" placeholder="Search NDT No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                {% if search_ndtno %}
+                                    <a href="{% url 'ndtinfo_list' %}?{% if selected_project %}project_id={{ selected_project.id }}&{% endif %}{% if selected_contractor %}contractor_id={{ selected_contractor.id }}&{% endif %}{% if search_dwgno %}search_dwgno={{ search_dwgno }}&{% endif %}{% if search_jointno %}search_jointno={{ search_jointno }}&{% endif %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </th>
+                    <th>Method</th>
+                    <th>Welder Req Status</th>
+                    
+                    <th>Result</th>
+                    <th>NDT-Add-Pur</th>
+                    <th>Date</th>
+                    <th>Joint Condition</th>
+                    <th>NDT Request</th>
+                    <th>Actions</th>
+                </tr>
+    <!-- Drawing No Search Modal -->
+    <div class="modal fade" id="searchDwgnoModal" tabindex="-1" aria-labelledby="searchDwgnoModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <form method="get" action="">
+            <div class="modal-header">
+              <h5 class="modal-title" id="searchDwgnoModalLabel">Search Drawing No</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <input type="text" name="search_dwgno" class="form-control" placeholder="Enter Drawing No" value="{{ search_dwgno }}">
+            </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-primary">Search</button>
+              <a href="{% url 'ndtinfo_list' %}" class="btn btn-secondary">Reset</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <!-- Joint No Search Modal -->
+    <div class="modal fade" id="searchJointnoModal" tabindex="-1" aria-labelledby="searchJointnoModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <form method="get" action="">
+            <div class="modal-header">
+              <h5 class="modal-title" id="searchJointnoModalLabel">Search Joint No</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <input type="text" name="search_jointno" class="form-control" placeholder="Enter Joint No" value="{{ search_jointno }}">
+            </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-primary">Search</button>
+              <a href="{% url 'ndtinfo_list' %}" class="btn btn-secondary">Reset</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <!-- NDT No Search Modal -->
+    <div class="modal fade" id="searchNdtnoModal" tabindex="-1" aria-labelledby="searchNdtnoModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <form method="get" action="">
+            <div class="modal-header">
+              <h5 class="modal-title" id="searchNdtnoModalLabel">Search NDT No</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <input type="text" name="search_ndtno" class="form-control" placeholder="Enter NDT No" value="{{ search_ndtno }}">
+            </div>
+            <div class="modal-footer">
+              <button type="submit" class="btn btn-primary">Search</button>
+              <a href="{% url 'ndtinfo_list' %}" class="btn btn-secondary">Reset</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+            </thead>
+            <tbody>
+                {% for ndtinfo in page_obj %}
+                <tr>
+                    <td>
+                        <input type="checkbox"
+                            name="selected_ndts"
+                            value="{{ ndtinfo.id }}"
+                            class="form-check-input ndt-checkbox"
+                            {% if ndtinfo.ndt_result != 'Pending' %}disabled{% endif %}>
+                    </td>
+                    <td>{{ ndtinfo.dwgno.dwgno }}</td>
+                    <td>{{ ndtinfo.spoolno.spoolno }}</td>
+                    <td>{{ ndtinfo.jointno.jointno }}</td>                    
+                    <td>{{ ndtinfo.ndt_no }}</td>
+                    <td>{{ ndtinfo.ndt_method }}</td>
+                    <td>{{ ndtinfo.wd_pur }}</td>
+                    
+                    
+                  
+                    <td>
+                        <span class="badge {% if ndtinfo.ndt_result == 'Passed' %}btn btn-sm btn-outline-success text-success 
+                                       {% elif ndtinfo.ndt_result == 'Failed' %}btn btn-sm btn-outline-danger text-danger                                      
+                                       
+                                       {% elif ndtinfo.ndt_result == 'Pending' %}btn btn-sm btn-outline-info blinking                                     
+                                       {% else %}bg-danger{% endif %}">
+                            {{ ndtinfo.ndt_result }}
+                        </span>
+                    </td>
+                    <td>{{ ndtinfo.ndt_addpurpose }}</td>
+                    <td>{{ ndtinfo.ndt_date }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if ndtinfo.jnt_cond == 'Cover Pass' %}btn btn-sm btn-outline-success text-success
+                            {% elif ndtinfo.jnt_cond == 'Root Pass' %}btn btn-sm btn-outline-primary text-primary
+                            {% elif ndtinfo.jnt_cond == 'Hot Pass' %}btn btn-sm btn-outline-warning text-dark
+                            {% elif ndtinfo.jnt_cond == 'Bevel' %}btn btn-sm btn-outline-info text-dark
+                            {% else %}bg-secondary
+                            {% endif %}">
+                            {{ ndtinfo.jnt_cond }}
+                        </span>
+                    </td>
+                    <td>{{ ndtinfo.ndt_rq_sts }}</td>
+                    <td>
+                        <div class="d-flex justify-content-center gap-2">
+                            {% if request.user.is_superuser %}
+                                <!-- Superuser sees all buttons for all statuses -->
+                                <a href="{% url 'ndtinfo_update' ndtinfo.pk %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <a href="{% url 'ndtinfo_delete' ndtinfo.pk %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </a>
+                                <a href="{% url 'ndtrepinfo_create' %}?ndt_id={{ ndtinfo.pk }}" 
+                                   class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-file-earmark-text"></i> REP-IN
+                                </a>
+                            {% elif perms.ppms.can_approve_ndtinfo %}
+                                <!-- Approved users see Edit, Delete and REP-IN -->
+                                <a href="{% url 'ndtinfo_update' ndtinfo.pk %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil-square"></i> Edit
+                                </a>
+                                <a href="{% url 'ndtinfo_delete' ndtinfo.pk %}" class="btn btn-outline-danger">
+                                    <i class="bi bi-trash"></i> Delete
+                                </a>
+                                <a href="{% url 'ndtrepinfo_create' %}?ndt_id={{ ndtinfo.pk }}" 
+                                    class="btn btn-sm btn-outline-info"
+                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Non-Destructive Testing Report Input">
+                                        <i class="bi bi-file-earmark-text"></i> REP-IN
+                                    </a>
+                            {% else %}
+                                <!-- Regular users -->
+                                {% if ndtinfo.ndt_result == 'Failed' %}
+                                    <span class="text-danger">
+                                        <i class="bi bi-lock-fill"></i> Failed - Actions Locked
+                                    </span>
+                                {% elif ndtinfo.ndt_result == 'Passed' %}
+                                    <span class="text-success">
+                                        <i class="bi bi-lock-fill"></i> Passed - Actions Locked
+                                    </span>
+                                {% elif ndtinfo.ndt_result == 'Pending'%}
+                                    <!-- Show all buttons for Requesting status -->
+                                    <a href="{% url 'ndtinfo_update' ndtinfo.pk %}" class="btn btn-sm btn-outline-warning">
+                                        <i class="bi bi-pencil-square"></i> Edit
+                                    </a>
+                                    <a href="{% url 'ndtinfo_delete' ndtinfo.pk %}" class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </a>
+                                    <a href="{% url 'ndtrepinfo_create' %}?ndt_id={{ ndtinfo.pk }}" 
+                                    class="btn btn-sm btn-outline-info"
+                                    data-bs-toggle="tooltip" data-bs-placement="top" title="Non-Destructive Testing Report Input">
+                                        <i class="bi bi-file-earmark-text"></i> REP-IN
+                                    </a>
+                                   
+                                {% endif %}
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="13" class="text-center">No NDT information found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+<!-- Export Form (แยกออกมาจาก table) -->
+<form id="exportForm" method="GET" action="{% url 'ndtinfo_export_pdf' %}" style="display:none;">
+    <input type="hidden" name="project_id" value="{{ selected_project.id }}">
+</form>
+
+<!-- Pagination -->
+<div class="d-flex justify-content-center">
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1{% if selected_project %}&project_id={{ selected_project.id }}{% endif %}">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_project %}&project_id={{ selected_project.id }}{% endif %}">Previous</a>
+            </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_project %}&project_id={{ selected_project.id }}{% endif %}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if selected_project %}&project_id={{ selected_project.id }}{% endif %}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+<script>
+// Popup search for Drawing No, Joint No, NDT No
+document.addEventListener('DOMContentLoaded', function() {
+    function setupPopup(labelId, popupId) {
+        var label = document.getElementById(labelId);
+        var popup = document.getElementById(popupId);
+        if(label && popup) {
+            label.addEventListener('click', function(e) {
+                popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                if (popup.style.display === 'block') {
+                    popup.querySelector('input').focus();
+                }
+                e.stopPropagation();
+            });
+            document.addEventListener('click', function(e) {
+                if (!popup.contains(e.target) && e.target !== label) {
+                    popup.style.display = 'none';
+                }
+            });
+        }
+    }
+    setupPopup('dwgno-search-label', 'dwgno-search-popup');
+    setupPopup('jointno-search-label', 'jointno-search-popup');
+    setupPopup('ndtno-search-label', 'ndtno-search-popup');
+});
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAll = document.getElementById('selectAll');
+    const ndtCheckboxes = document.getElementsByClassName('ndt-checkbox');
+    const exportButton = document.getElementById('exportSelected');
+    const exportForm = document.getElementById('exportForm');
+    const STORAGE_KEY = 'selected_ndt_ids';
+
+    function getSelectedIds() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch {
+            return [];
+        }
+    }
+    function setSelectedIds(ids) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+    }
+
+    // Restore checked state on page load (only for enabled checkboxes)
+    const selectedIds = getSelectedIds();
+    Array.from(ndtCheckboxes).forEach(cb => {
+        if (!cb.disabled && selectedIds.includes(cb.value)) {
+            cb.checked = true;
+        }
+    });
+
+    // ฟังก์ชันสำหรับดึง Method
+    function getMethod(checkbox) {
+        const row = checkbox.closest('tr');
+        return row.querySelector('td:nth-child(6)')?.textContent.trim();
+    }
+
+    // ฟังก์ชันสำหรับอัปเดตสถานะ PWHT
+    function updatePWHTSelection() {
+        const checked = Array.from(ndtCheckboxes).filter(cb => cb.checked && !cb.disabled);
+        const hasPWHT = checked.some(cb => getMethod(cb) === 'PWHT');
+        const hasOther = checked.some(cb => getMethod(cb) !== 'PWHT');
+        Array.from(ndtCheckboxes).forEach(cb => {
+            const method = getMethod(cb);
+            if (hasPWHT) {
+                if (method !== 'PWHT') {
+                    cb.disabled = true;
+                    cb.checked = false;
+                }
+            } else if (hasOther) {
+                if (method === 'PWHT') {
+                    cb.disabled = true;
+                    cb.checked = false;
+                }
+            } else {
+                // reset
+                if (!isExportableStatus(cb)) {
+                    cb.disabled = true;
+                } else {
+                    cb.disabled = false;
+                }
+            }
+        });
+    }
+
+    // ปรับปรุง event สำหรับ checkbox (มีแค่ชุดเดียว)
+    Array.from(ndtCheckboxes).forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            let ids = getSelectedIds();
+            if (checkbox.checked) {
+                if (!ids.includes(checkbox.value)) ids.push(checkbox.value);
+            } else {
+                ids = ids.filter(id => id !== checkbox.value);
+            }
+            setSelectedIds(ids);
+
+            // PWHT logic
+            const checked = Array.from(ndtCheckboxes).filter(cb => cb.checked && !cb.disabled);
+            const hasPWHT = checked.some(cb => getMethod(cb) === 'PWHT');
+            const hasOther = checked.some(cb => getMethod(cb) !== 'PWHT');
+            const thisIsPWHT = getMethod(checkbox) === 'PWHT';
+
+            if (
+                (hasPWHT && hasOther) ||
+                (!thisIsPWHT && hasPWHT) ||
+                (thisIsPWHT && hasOther)
+            ) {
+                alert('If you select Method as PWHT, you cannot select other Methods together.');
+                checkbox.checked = false;
+                ids = ids.filter(id => id !== checkbox.value);
+                setSelectedIds(ids);
+            }
+
+            updatePWHTSelection();
+            updateExportButtonBlink();
+        });
+    });
+
+    // Select all
+    if (selectAll) {
+        selectAll.addEventListener('change', function() {
+            Array.from(ndtCheckboxes).forEach(checkbox => {
+                if (!checkbox.disabled) {
+                    checkbox.checked = selectAll.checked;
+                    let ids = getSelectedIds();
+                    if (selectAll.checked) {
+                        if (!ids.includes(checkbox.value)) ids.push(checkbox.value);
+                    } else {
+                        ids = ids.filter(id => id !== checkbox.value);
+                    }
+                    setSelectedIds(ids);
+                }
+            });
+            updatePWHTSelection();
+            updateExportButtonBlink();
+        });
+    }
+
+    // When submitting, add all selected ids as hidden inputs
+    exportButton.addEventListener('click', function() {
+        const ids = getSelectedIds();
+        if (ids.length === 0) {
+            alert('Please select at least one record with Pending status to export.');
+            return;
+        }
+        // ตรวจสอบสถานะเฉพาะ checkbox ที่เลือก
+        const selectedCheckboxes = Array.from(ndtCheckboxes).filter(cb => ids.includes(cb.value));
+        const allExportable = selectedCheckboxes.every(isExportableStatus);
+        if (!allExportable) {
+            alert('Only records with Pending status can be exported.');
+            return;
+        }
+        // ลบ input เดิมก่อน
+        document.querySelectorAll('input[name="selected_ndts"]').forEach(e => e.remove());
+        // เพิ่ม input สำหรับ id ที่เลือกทั้งหมด
+        ids.forEach(id => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'selected_ndts';
+            input.value = id;
+            exportForm.appendChild(input);
+        });
+        exportForm.submit();
+    });
+
+    // ฟังก์ชันตรวจสอบสถานะ
+    function isExportableStatus(checkbox) {
+        const row = checkbox.closest('tr');
+        // ปรับ index ให้ตรงกับคอลัมน์ NDT Result (badge)
+        // สมมติ NDT Result อยู่คอลัมน์ที่ 8 (index 7)
+        const statusCell = row.querySelector('td:nth-child(8) .badge');
+        const status = statusCell ? statusCell.textContent.trim() : '';
+        return status === 'Pending';
+    }
+    function updateExportButtonBlink() {
+        const anyChecked = Array.from(ndtCheckboxes).some(cb => cb.checked && !cb.disabled);
+        if (anyChecked) {
+            exportButton.classList.add('blinking');
+        } else {
+            exportButton.classList.remove('blinking');
+        }
+    }
+
+    // Disable checkboxes สำหรับสถานะที่ไม่ใช่ Pending
+    Array.from(ndtCheckboxes).forEach(checkbox => {
+        if (!isExportableStatus(checkbox)) {
+            checkbox.checked = false;
+            let ids = getSelectedIds().filter(id => id !== checkbox.value);
+            setSelectedIds(ids);
+            checkbox.disabled = true;
+            checkbox.title = 'Only Pending status can be exported';
+        }
+        checkbox.addEventListener('change', function() {
+            updateExportButtonBlink();
+        });
+    });
+
+    // เรียกครั้งแรกหลังโหลด
+    updatePWHTSelection();
+});
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.forEach(function (tooltipTriggerEl) {
+        new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

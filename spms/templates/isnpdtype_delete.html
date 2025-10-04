@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Inspection Type{% endblock %}
+{% block content %}
+<h2>Delete Inspection Type</h2>
+<p>Are you sure you want to delete "{{ item.inspdtype }}"?</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm</button>
+    <a href="{% url 'isnpdtype_list' %}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete Joint Category{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title">
+                        <i class="fas fa-exclamation-triangle"></i> Confirm Delete
+                    </h3>
+                </div>
+                
+                <div class="card-body">
+                    <p>Are you sure you want to delete the joint category:</p>
+                    <div class="alert alert-warning">
+                        <strong>{{ object.jtcategory }}</strong>
+                        {% if object.description %}
+                            <br><small>{{ object.description }}</small>
+                        {% endif %}
+                    </div>
+                    <p class="text-muted">This action cannot be undone.</p>
+                </div>
+                
+                <div class="card-footer">
+                    <form method="POST" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Yes, Delete
+                        </button>
+                    </form>
+                    <a href="{% url 'jtcategory_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

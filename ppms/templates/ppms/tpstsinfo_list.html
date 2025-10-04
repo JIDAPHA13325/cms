@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">Test Package Progress</h1>
+
+    <!-- Project List (no selection needed) -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <div class="mb-3 text-start">
+                {% if selected_project %}
+                    <span class="text-muted">
+                        Project: <strong>{{ selected_project.pjno }}</strong> - {{ selected_project.pjname }}
+                        {% if not user.is_superuser and contractor %}
+                            <span class="ms-2">
+                                Contractor: <strong>{{ contractor.sub_con_no }}</strong> - {{ contractor.sub_con_name }}
+                            </span>
+                        {% endif %}
+                    </span>
+                {% else %}
+                    <span class="text-muted">
+                        {% if projects|length == 1 %}
+                            Project: <strong>{{ projects.0.pjno }}</strong> - {{ projects.0.pjname }}
+                            {% if not user.is_superuser and contractor %}
+                                <span class="ms-2">
+                                    Contractor: <strong>{{ contractor.sub_con_no }}</strong> - {{ contractor.sub_con_name }}
+                                </span>
+                            {% endif %}
+                        {% else %}
+                            You have access to multiple projects. Please contact the system administrator if you need to filter the data.
+                        {% endif %}
+                    </span>
+                {% endif %}
+</div>
+            <p class="text-muted">Total Status Records: {{ tpstsinfos|length }}</p>
+        </div>
+        <a href="{% url 'tpstsinfo_create' %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-plus-circle"></i> Add Test Pack Status</a>
+    </div>
+    <div class="card">
+        <div class="card-header" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+            <h5 class="mb-0">Test Pack Status</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>ID</th>
+                            <th style="position:relative;">
+                                <span id="tpno-search-label" style="cursor:pointer;">
+                                    Test Pack No  <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                        {% if request.GET.search_tpno %}
+                                            <a href="?" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                        {% endif %}
+                                </span>                               
+                                <div id="tpno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                    <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                        <input type="text" name="search_tpno" value="{{ request.GET.search_tpno|default:'' }}" placeholder="Search Test Pack No..." style="width:140px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                       
+                                    </form>
+                                </div>
+                                <script>
+                                    document.addEventListener('DOMContentLoaded', function() {
+                                        var label = document.getElementById('tpno-search-label');
+                                        var popup = document.getElementById('tpno-search-popup');
+                                        label.addEventListener('click', function(e) {
+                                            popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                            if (popup.style.display === 'block') {
+                                                popup.querySelector('input').focus();
+                                            }
+                                            e.stopPropagation();
+                                        });
+                                        document.addEventListener('click', function(e) {
+                                            if (!popup.contains(e.target) && e.target !== label) {
+                                                popup.style.display = 'none';
+                                            }
+                                        });
+                                    });
+                                </script>
+                            </th>
+                            <th>Status</th>
+                            <th>TP Attach</th>
+                            <th>Status Date</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for obj in tpstsinfos %}
+                        <tr>
+                            <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
+                            <td>{{ obj.tpno.tpno }}</td>
+                            <td>{{ obj.tpsts }}</td>
+                            <td>
+                                {% if obj.tpatta and obj.tpatta.name != 'tp_atta/default.pdf' %}
+                                    <a href="{{ obj.tpatta.url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                        <i class="bi bi-file-earmark-pdf"></i> View
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ obj.tpsts_date|date:'d-m-Y' }}</td>
+                            <td class="text-center">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="{% url 'tpstsinfo_update' obj.pk %}?project_id={{ selected_project_id }}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                    <a href="{% url 'tpstsinfo_delete' obj.pk %}?project_id={{ selected_project_id }}" class="btn btn-sm btn-outline-danger">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No status information found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Pagination -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ page_obj.next_page_number }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% if not tpstsinfos %}
+    <p class="text-center">No Test Pack Status information found for your accessible projects.</p>
+    {% endif %}
+</div>
+<style>
+/* ...pagination and blink style as in your example... */
+</style>
+{% endblock %}

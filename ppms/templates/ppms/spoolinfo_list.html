@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.blinking {
+    animation: blinker 1.2s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+}
+</style> 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">SPOOL LIST</h1>
+    <div class="mb-3 text-start">
+    {% if selected_project %}
+        <span class="text-muted">
+            Project: <strong>{{ selected_project.pjno }}</strong> - {{ selected_project.pjname }}
+            {% if not user.is_superuser and spools and spools.0.dwgno.ctr %}
+                <span class="ms-2">
+                    Contractor: <strong>{{ spools.0.dwgno.ctr.sub_con_no }}</strong> - {{ spools.0.dwgno.ctr.sub_con_name }}
+                </span>
+            {% endif %}
+        </span>
+    {% else %}
+        <span class="text-muted">
+            {% if projects|length == 1 %}
+                Project: <strong>{{ projects.0.pjno }}</strong> - {{ projects.0.pjname }}
+                {% if not user.is_superuser and spools and spools.0.dwgno.ctr %}
+                    <span class="ms-2">
+                        Contractor: <strong>{{ spools.0.dwgno.ctr.sub_con_no }}</strong> - {{ spools.0.dwgno.ctr.sub_con_name }}
+                    </span>
+                {% endif %}
+            {% else %}
+                You have access to multiple projects. Please contact the system administrator if you need to filter the data.
+            {% endif %}
+        </span>
+    {% endif %}
+</div>
+   
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            {% if perms.ppms.can_add_spoolinfo or request.user.is_superuser or request.user.is_staff %}
+                <a href="{% url 'spoolinfo_create' %}" class="btn btn-outline-primary blinking">
+                    <i class="bi bi-plus-circle"></i> Add New Spool
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th style="position:relative;">
+                    <span id="dwgno-search-label" style="cursor:pointer;">
+                        Drawing No <i class="bi bi-search"></i>
+                    </span>
+                    <div id="dwgno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                        <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                            <input type="text" name="search" value="{{ request.GET.search|default:'' }}" placeholder="Search Drawing No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                            {% if request.GET.search %}
+                                <a href="?" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </th>
+                <th style="position:relative;">
+                    <span id="tpno-search-label" style="cursor:pointer;">
+                        Test Package No <i class="bi bi-search"></i>
+                    </span>
+                    <div id="tpno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                        <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                            <input type="text" name="tpsearch" value="{{ request.GET.tpsearch|default:'' }}" placeholder="Search Test Package No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                            {% if request.GET.tpsearch %}
+                                <a href="?" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </th>
+                <th>Spool No</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for spool in spools %}
+            <tr>
+                <td>{{ forloop.counter|add:page_obj.start_index }}</td>
+                <td>
+                    {{ spool.dwgno.dwgno }}
+                    {% if spool.dwgno.ctr %}
+                        <br>
+                        <span class="text-muted" style="font-size:12px;">
+                            {{ spool.dwgno.ctr.sub_con_no }} - {{ spool.dwgno.ctr.sub_con_name }}
+                        </span>
+                    {% endif %}
+                </td>
+                <td>{{ spool.tpno }}</td>
+                <td>{{ spool.spoolno }}</td>
+                <td class="text-center">
+                    <div class="d-flex justify-content-center gap-2">
+                        {% if perms.ppms.can_edit_spoolinfo %}
+                        <a href="{% url 'spoolinfo_update' spool.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                        {% endif %}
+                        {% if perms.ppms.can_delete_spoolinfo %}
+                        <a href="{% url 'spoolinfo_delete' spool.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="text-center text-muted">No spools found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Drawing No search popup
+        var label1 = document.getElementById('dwgno-search-label');
+        var popup1 = document.getElementById('dwgno-search-popup');
+        if(label1 && popup1) {
+            label1.addEventListener('click', function(e) {
+                popup1.style.display = popup1.style.display === 'block' ? 'none' : 'block';
+                if (popup1.style.display === 'block') {
+                    popup1.querySelector('input').focus();
+                }
+                e.stopPropagation();
+            });
+            document.addEventListener('click', function(e) {
+                if (!popup1.contains(e.target) && e.target !== label1) {
+                    popup1.style.display = 'none';
+                }
+            });
+        }
+        // Test Package No search popup
+        var label2 = document.getElementById('tpno-search-label');
+        var popup2 = document.getElementById('tpno-search-popup');
+        if(label2 && popup2) {
+            label2.addEventListener('click', function(e) {
+                popup2.style.display = popup2.style.display === 'block' ? 'none' : 'block';
+                if (popup2.style.display === 'block') {
+                    popup2.querySelector('input').focus();
+                }
+                e.stopPropagation();
+            });
+            document.addEventListener('click', function(e) {
+                if (!popup2.contains(e.target) && e.target !== label2) {
+                    popup2.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>
+</div>
+
+<!-- Pagination -->
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1">First</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled">
+            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

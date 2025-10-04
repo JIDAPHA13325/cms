@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">
+        {% if form.instance.pk %}EDIT INSPECTION REQUIREMENT{% else %}INSPECTION REQUIREMENT INFORMATION{% endif %}
+    </h1>
+   <div class="col-md-6">
+        {% if selected_project %}
+            <input type="hidden" id="project_id" name="project_id" value="{{ selected_project.id }}">
+            <p class="text-muted">
+                Project: {{ selected_project.pjno }} - {{ selected_project.pjname }}
+                {% if contractors %}
+                    <br>Contractor:
+                    {% for ctr in contractors %}
+                        <span class="badge bg-danger">{{ ctr.sub_con_name }}</span>{% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+                {% endif %}
+            </p>
+        {% else %}
+            <div class="alert alert-danger">You do not have permission to access this project or project not found.</div>
+        {% endif %}
+    </div>
+    <form method="POST" enctype="multipart/form-data" class="row g-3" id="insrqinfo-form">
+        {% csrf_token %}
+        <div class="row"> 
+            <!-- Row 1: Lineclass | NDT Method -->
+            <div class="col-md-6">
+                <label for="id_lineclass" class="form-label">Lineclass</label>
+                {{ form.lineclass }}
+                {% if form.lineclass.errors %}
+                    <div class="text-danger small">{{ form.lineclass.errors.0 }}</div>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <label for="id_ndt_method" class="form-label">NDT Method</label>
+                {{ form.ndt_method }}
+            </div>
+            <!-- Row 2: Percent | Inspection Number -->
+            <div class="col-md-6">
+                <label for="id_percent" class="form-label">Percent</label>
+                {{ form.percent }}
+            </div>
+            <div class="col-md-6">
+                <label for="id_insrq_no" class="form-label">Inspection Number</label>
+                {{ form.insrq_no }}
+            </div>
+            <div class="col-md-6">
+                <label for="id_wps_no" class="form-label">WPS Number</label>
+                {{ form.wps_no }}
+            </div>
+            <!-- Row 3: Paint System | Attachment -->
+            
+            <div class="col-md-6">
+                <label for="id_refer_doc" class="form-label">Attachment</label>
+                {{ form.refer_doc }}
+            </div>
+        </div>
+        <!-- Submit and Cancel Buttons -->
+        <div class="col-12">
+            <button type="submit" class="btn btn-outline-primary" id="saveBtn" {% if not selected_project %}disabled{% endif %}>Save</button>
+            <a href="{% url 'insrqinfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+<script>
+$(document).ready(function () {
+    // ลำดับการกรอก: ซ้าย-ขวา (lineclass -> ndt_method -> percent -> insrq_no -> paintsystem -> refer_doc)
+    const fieldIds = [
+        'id_lineclass', 'id_ndt_method',
+        'id_percent', 'id_insrq_no','id_wps_no',
+         'id_refer_doc'
+    ];
+    const fields = fieldIds.map(id => document.getElementById(id));
+    const saveBtn = document.getElementById('saveBtn');
+
+    // Disable all fields except the first
+    fields.forEach((f, i) => { if (i !== 0) { f.disabled = true; } });
+
+    // Enable each field step-by-step
+    fields.forEach((f, i) => {
+        if (i === 0) return;
+        fields[i-1].addEventListener('input', function() {
+            if (fields[i-1].value) {
+                fields[i].disabled = false;
+            } else {
+                for (let j = i; j < fields.length; j++) {
+                    fields[j].disabled = true;
+                    fields[j].value = '';
+                }
+            }
+            checkAllFilled();
+        });
+        f.addEventListener('input', checkAllFilled);
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('Please complete the previous field first.');
+                f.blur();
+            }
+        });
+    });
+
+    // Check if all fields are filled, then blink Save button
+    function checkAllFilled() {
+        if (fields.every(f => f && f.value)) {
+            saveBtn.classList.add('blinking');
+        } else {
+            saveBtn.classList.remove('blinking');
+        }
+    }
+    checkAllFilled();
+
+    // AJAX for lineclass (เดิม)
+    const projectId = $('#project_id').val();
+    const $lineclass = $('#id_lineclass');
+    if (projectId) {
+        $.ajax({
+            url: "{% url 'get_lineclass_by_project' %}",
+            data: { project_id: projectId },
+            success: function (data) {
+                $lineclass.empty().append($('<option>', {
+                    value: '',
+                    text: '-- Select Lineclass --'
+                }));
+                const uniqueLineclasses = new Set();
+                $.each(data, function (index, item) {
+                    if (!uniqueLineclasses.has(item.lineclass)) {
+                        uniqueLineclasses.add(item.lineclass);
+                        $lineclass.append($('<option>', {
+                            value: item.id,
+                            text: item.lineclass
+                        }));
+                    }
+                });
+            },
+            error: function () {
+                console.error('Error fetching Lineclass.');
+            }
+        });
+    }
+});
+
+</script>
+{% endblock %}

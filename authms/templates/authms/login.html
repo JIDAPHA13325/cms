@@ -1,0 +1,192 @@
+<!-- filepath: d:\DJ\cmsgcme\authms\templates\authms\login.html -->
+ {% load static %} 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <title>Login</title>
+    <style>
+        /* รีเซ็ตค่าเริ่มต้น */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: url('{% static "images/002.jpg" %}') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: #333;
+        }
+
+        .login-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            text-align: center; /* จัดข้อความให้อยู่ตรงกลาง */
+        }
+
+        .login-container img {
+            height: 80px; /* กำหนดความสูงของโลโก้ */
+            margin-bottom: 20px; /* ระยะห่างระหว่างโลโก้และหัวข้อ */
+        }
+
+        .login-container h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #0de442;
+            animation: blink-red 2s steps(2, start) infinite;
+        }
+
+        @keyframes blink-red {
+            0%, 100% { color: #333; }
+            50% { color: rgb(14, 223, 77); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: #6a11cb;
+            outline: none;
+        }
+
+        .form-group button { 
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #010416, #4019ac);
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .form-group button:hover {
+            background: linear-gradient(135deg, #010416, #4019ac);
+        }
+
+        .error-message {
+            color: red;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+        }
+
+        .login-footer a {
+            color: #6a11cb;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .login-footer a:hover {
+            text-decoration: underline;
+        }
+       
+
+
+    </style>
+    <style>
+  body {
+    font-family: 'Roboto', Arial, sans-serif;
+  }
+</style>
+</head>
+<body>
+    <div class="login-container">
+        <!-- เพิ่มโลโก้ -->
+       <div style="display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: -20px;">
+        
+        <img src="{% static 'images/oneteam.png' %}" alt="Logo" style="height: 90px; width: 200px; margin-bottom: 40px;">
+    </div>
+        
+        {% if error %}
+        <div class="error-message">{{ error }}</div>
+        {% endif %}
+        <form method="POST" action="{% url 'login' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Enter your username" required>
+            </div>
+           <div class="form-group" style="position:relative;">
+    <label for="password">Password</label>
+    <input type="password" id="password" name="password" placeholder="Enter your password" required style="padding-right:40px;">
+    <span id="toggle-password" style="position:absolute; right:12px; top:38px; cursor:pointer; user-select:none;">
+        <svg id="far fa-eye-slash" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" viewBox="0 0 24 24">
+            <path stroke="#888" stroke-width="2" d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/>
+            <circle cx="12" cy="12" r="3" stroke="#888" stroke-width="2"/>
+        </svg>
+    </span>
+</div>
+<script>
+    const pwd = document.getElementById('password');
+    const toggle = document.getElementById('toggle-password');
+    const eyeIcon = document.getElementById('far fa-eye-slash');
+    let show = false;
+    toggle.addEventListener('click', function() {
+        show = !show;
+        pwd.type = show ? 'text' : 'password';
+        // เปลี่ยนไอคอน (optional: เปลี่ยนเป็น eye-off)
+        eyeIcon.innerHTML = show
+            ? `<path stroke="#888" stroke-width="2" d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3" stroke="#888" stroke-width="2"/><line x1="4" y1="4" x2="20" y2="20" stroke="#888" stroke-width="2"/>`
+            : `<path stroke="#888" stroke-width="2" d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12Z"/><circle cx="12" cy="12" r="3" stroke="#888" stroke-width="2"/>`;
+    });
+</script>
+            <div class="form-group">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Login</button>
+            </div>
+            <div style="margin-top: 10px; text-align: left; color: #555; font-size: 15px;">
+                <div>Today logged in: <b>{{ login_today|default:0 }}</b></div>                
+                <div>Last month logins: <b>{{ login_last_month|default:0 }}</b></div>
+                <div>This year logins: <b>{{ login_this_year|default:0 }}</b></div>
+                <div>Total logins: <b>{{ login_count|default:0 }}</b></div>
+                <div>Currently online: <b style="color: #0de442;">{{ online_users|default:0 }}</b> users</div>
+            </div>
+            <br>
+            <div>
+                <h1>Smart Piping Control System</h1>
+            </div>
+        </form>
+        <div class="login-footer">
+           
+        </div>
+    </div>
+</body> 
+</html>

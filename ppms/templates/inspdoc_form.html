@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}INSPECTION INFORMATION{% endblock %}
+{% block content %}
+<h2>{{ form.instance.pk|yesno:"EDIT INSPECTION INFORMATION,INSPECTION INFORMATION" }}</h2>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+        {% if field.name != 'dwgno' %}
+            <p>{{ field.label_tag }} {{ field }}</p>
+        {% endif %}
+    {% endfor %}
+    <button class="btn btn-outline-primary" type="submit">Save</button>
+    <button class="btn btn-outline-secondary"><a href="{% url 'inspdoc_list' %}"></a>Cancel</button>
+    
+</form>
+{% endblock %}

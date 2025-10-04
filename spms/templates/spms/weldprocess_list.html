@@ -1,0 +1,91 @@
+<!-- filepath: d:\DJ\cmsgcme\spms\templates\spms\weldprocess_list.html -->
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">WELD PROCESS INFORMATION</h1>
+    <p class="text-muted">Total Weld Processes: {{ weldprocesses|length }}</p>
+    <div class="d-flex justify-content-end mb-3">
+       
+        <a href="{% url 'weldprocess_create' %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-plus-circle"></i> Add New Weld Process</a>
+       
+    </div>
+
+    <table class="table table-striped table-hover align-middle">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for weldprocess in weldprocesses %}
+            <tr>
+                <td>{{ forloop.counter0|add:start_index|add:1 }}</td> <!-- ลำดับต่อเนื่อง -->
+                <td>{{ weldprocess.name }}</td>
+                <td>{{ weldprocess.description }}</td>
+                <td class="text-center">
+                    <div class="d-flex justify-content-center gap-2">
+                        {% if perms.spms.can_edit_weldprocess %}
+                        <a href="{% url 'weldprocess_update' weldprocess.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                        {% endif %}
+                        {% if perms.spms.can_delete_weldprocess %}
+                        <a href="{% url 'weldprocess_delete' weldprocess.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center text-muted">No weld processes found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <nav>
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page=1">First</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+            <li class="page-item disabled">
+                <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            </li>
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

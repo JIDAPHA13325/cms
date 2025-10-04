@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">EDIT DRAWING INFORMATION</h1>
+    <form method="POST" class="row g-3" id="dwg-edit-form">
+        {% csrf_token %}
+        <div class="col-md-6">
+            <label for="id_pjno" class="form-label">Project</label>
+            {{ form.pjno }}
+            {% if form.pjno.errors %}
+                <div class="text-danger">{{ form.pjno.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_ctr" class="form-label">Contractor</label>
+            {{ form.ctr }}
+            {% if form.ctr.errors %}
+                <div class="text-danger">{{ form.ctr.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_dwgno" class="form-label">Drawing Number</label> 
+            {{ form.dwgno }}
+            {% if form.dwgno.errors %}
+                <div class="text-danger">{{ form.dwgno.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_areaUnit" class="form-label">Area Unit</label>
+            {{ form.areaUnit }}
+            {% if form.areaUnit.errors %}
+                <div class="text-danger">{{ form.areaUnit.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_pidNo" class="form-label">PID Number</label>
+            {{ form.pidNo }}
+            {% if form.pidNo.errors %}
+                <div class="text-danger">{{ form.pidNo.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_lineno" class="form-label">Line Number</label>
+            {{ form.lineno }}
+            {% if form.lineno.errors %}
+                <div class="text-danger">{{ form.lineno.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_lineclass" class="form-label">Line Class</label>
+            {{ form.lineclass }}
+            {% if form.lineclass.errors %}
+                <div class="text-danger">{{ form.lineclass.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_shtno" class="form-label">Sheet Number</label>
+            {{ form.shtno }}
+            {% if form.shtno.errors %}
+                <div class="text-danger">{{ form.shtno.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_revno" class="form-label">Revision Number</label>
+            {{ form.revno }}
+            {% if form.revno.errors %}
+                <div class="text-danger">{{ form.revno.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_insu_type" class="form-label">Insulation Type</label>
+            {{ form.insu_type }}
+            {% if form.insu_type.errors %}
+                <div class="text-danger">{{ form.insu_type.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_test_media" class="form-label">Test Media</label>
+            {{ form.test_media }}
+            {% if form.test_media.errors %}
+                <div class="text-danger">{{ form.test_media.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_test_prs" class="form-label">Test Pressure</label>
+            {{ form.test_prs}}
+            {% if form.test_prs.errors %}
+                <div class="text-danger">{{ form.test_prs.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_fluid" class="form-label">Fluid</label>
+            {{ form.fluid }}
+            {% if form.fluid.errors %}
+                <div class="text-danger">{{ form.fluid.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_paintcode" class="form-label">Paint Code</label>
+            {{ form.paintcode }}
+            {% if form.paintcode.errors %}
+                <div class="text-danger">{{ form.paintcode.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_linetype" class="form-label">Line Type</label>
+            {{ form.linetype }}
+            {% if form.linetype.errors %}
+                <div class="text-danger">{{ form.linetype.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_str_catg" class="form-label">Stress Category</label>
+            {{ form.str_catg }}
+            {% if form.str_catg.errors %}
+                <div class="text-danger">{{ form.str_catg.errors }}</div>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <label for="id_calc_no" class="form-label">Calculation Number</label>
+            {{ form.calc_no }}
+            {% if form.calc_no.errors %}
+                <div class="text-danger">{{ form.calc_no.errors }}</div>
+            {% endif %}
+        </div>
+        
+        <!-- แสดง error messages ทั่วไป -->
+        {% if form.non_field_errors %}
+            <div class="col-12">
+                <div class="alert alert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            </div>
+        {% endif %}
+        
+        <div class="col-12">
+            <button type="submit" class="btn btn-outline-primary">Update</button>
+            <a href="{% url 'dwginfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+/* เพิ่ม styling เพื่อให้ดูง่าย */
+.form-label {
+    font-weight: 600;
+    color: #495057;
+}
+
+.form-control, .form-select {
+    border: 1px solid #ced4da;
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.75rem;
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    border-color: #6c757d;
+}
+
+.btn-secondary:hover {
+    background-color: #5c636a;
+    border-color: #565e64;
+}
+
+.text-danger {
+    font-size: 0.875em;
+    margin-top: 0.25rem;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    border-color: #f5c2c7;
+    color: #842029;
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.375rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ไม่มีการจำกัดลำดับการกรอก - สามารถแก้ไขฟิลด์ไหนก็ได้
+    console.log('Drawing Edit Form loaded - all fields are editable');
+    
+    // เพิ่ม styling พิเศษให้กับฟิลด์ที่มีข้อมูลแล้ว
+    const formFields = document.querySelectorAll('#dwg-edit-form input, #dwg-edit-form select');
+    formFields.forEach(field => {
+        if (field.value && field.value.trim() !== '') {
+            field.style.backgroundColor = '#f8f9fa';
+        }
+        
+        // เมื่อมีการเปลี่ยนแปลงข้อมูล
+        field.addEventListener('change', function() {
+            if (this.value && this.value.trim() !== '') {
+                this.style.backgroundColor = '#fff3cd'; // เน้นฟิลด์ที่มีการเปลี่ยนแปลง
+            } else {
+                this.style.backgroundColor = '#ffffff';
+            }
+        });
+    });
+});
+</script>
+
+{% endblock %}

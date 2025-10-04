@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+.blinking {
+    animation: blinker 1.2s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+} 
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">JOINT LIST</h1>
+   <div class="mb-3">
+    {% if selected_project %}
+        <span class="text-muted">
+            Project: <strong>{{ selected_project.pjno }}</strong> - {{ selected_project.pjname }}
+            {% if not user.is_superuser and jointinfos and jointinfos.0.dwgno.ctr %}
+                <span class="ms-2">
+                    Contractor: <strong>{{ jointinfos.0.dwgno.ctr.sub_con_no }}</strong> - {{ jointinfos.0.dwgno.ctr.sub_con_name }}
+                </span>
+            {% endif %}
+        </span>
+    {% else %}
+        <span class="text-muted">
+            {% if projects.count == 1 %}
+                Project: <strong>{{ projects.0.pjno }}</strong> - {{ projects.0.pjname }}
+                {% if not user.is_superuser and jointinfos and jointinfos.0.dwgno.ctr %}
+                    <span class="ms-2">
+                        Contractor: <strong>{{ jointinfos.0.dwgno.ctr.sub_con_no }}</strong> - {{ jointinfos.0.dwgno.ctr.sub_con_name }}
+                    </span>
+                {% endif %}
+            {% else %}
+                You have access to multiple projects. Please contact the system administrator if you need to filter the data.
+            {% endif %}
+        </span>
+    {% endif %}
+</div>
+   
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div></div>
+        <div class="d-flex gap-2 ms-auto">
+            <form id="export-selected-form" method="get" action="{% url 'jointinfo_export_csv' %}" class="d-inline">
+                <input type="hidden" name="project_id" value="{{ selected_project.id }}">
+                <input type="hidden" name="search_dwgno" value="{{ request.GET.search_dwgno }}">
+                <input type="hidden" name="search_jointno" value="{{ request.GET.search_jointno }}">
+                <button type="submit" class="btn btn-outline-success" id="export-selected-btn">
+                    <i class="bi bi-file-earmark-spreadsheet"></i> Export
+                </button>
+            </form>
+            {% if perms.ppms.can_add_jointinfo %}
+            <a href="{% url 'jointinfo_create' %}" class="btn btn-outline-primary blinking">
+                <i class="bi bi-plus-circle"></i> Add New Joint
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    
+
+    <table class="table table-striped table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th style="position:relative;">
+                        <span id="dwgno-search-label" style="cursor:pointer;">
+                            Drawing No <i class="bi bi-search" style="color:#0d6efd;"></i>
+                        </span>
+                        <div id="dwgno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                            <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                                {% for key, value in request.GET.items %}
+                                                                    {% if key != 'search_dwgno' and value %}
+                                                                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                                <input type="text" name="search_dwgno" value="{{ request.GET.search_dwgno|default:'' }}" placeholder="Search Drawing No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                                {% if request.GET.search_dwgno %}
+                                                                    <a href="?{% for key, value in request.GET.items %}{% if key != 'search_dwgno' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                                {% endif %}
+                            </form>
+                        </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                var label = document.getElementById('dwgno-search-label');
+                                var popup = document.getElementById('dwgno-search-popup');
+                                if(label && popup) {
+                                    label.addEventListener('click', function(e) {
+                                        popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                        if (popup.style.display === 'block') {
+                                            popup.querySelector('input').focus();
+                                        }
+                                        e.stopPropagation();
+                                    });
+                                    document.addEventListener('click', function(e) {
+                                        if (!popup.contains(e.target) && e.target !== label) {
+                                            popup.style.display = 'none';
+                                        }
+                                    });
+                                }
+                            });
+                        </script>
+                    </th>
+                    <th>Spool No</th>
+                    <th style="position:relative;">
+                        <span id="jointno-search-label" style="cursor:pointer;">
+                            Joint No <i class="bi bi-search" style="color:#0d6efd;"></i>
+                        </span>
+                        <div id="jointno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                            <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                                {% for key, value in request.GET.items %}
+                                                                    {% if key != 'search_jointno' and value %}
+                                                                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                                <input type="text" name="search_jointno" value="{{ request.GET.search_jointno|default:'' }}" placeholder="Search Joint No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                                {% if request.GET.search_jointno %}
+                                                                    <a href="?{% for key, value in request.GET.items %}{% if key != 'search_jointno' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                                {% endif %}
+                            </form>
+                        </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                var label = document.getElementById('jointno-search-label');
+                                var popup = document.getElementById('jointno-search-popup');
+                                if(label && popup) {
+                                    label.addEventListener('click', function(e) {
+                                        popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                        if (popup.style.display === 'block') {
+                                            popup.querySelector('input').focus();
+                                        }
+                                        e.stopPropagation();
+                                    });
+                                    document.addEventListener('click', function(e) {
+                                        if (!popup.contains(e.target) && e.target !== label) {
+                                            popup.style.display = 'none';
+                                        }
+                                    });
+                                }
+                            });
+                        </script>
+                    </th>
+                    <th style="position:relative;">
+                        <span id="jointtype-search-label" style="cursor:pointer;">
+                            Joint Type <i class="bi bi-search" style="color:#0d6efd;"></i>
+                        </span>
+                        <div id="jointtype-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                            <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                                {% for key, value in request.GET.items %}
+                                                                    {% if key != 'search_jointtype' and value %}
+                                                                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                                <input type="text" name="search_jointtype" value="{{ request.GET.search_jointtype|default:'' }}" placeholder="Search Joint Type..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                                {% if request.GET.search_jointtype %}
+                                                                    <a href="?{% for key, value in request.GET.items %}{% if key != 'search_jointtype' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                                {% endif %}
+                            </form>
+                        </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                var label = document.getElementById('jointtype-search-label');
+                                var popup = document.getElementById('jointtype-search-popup');
+                                if(label && popup) {
+                                    label.addEventListener('click', function(e) {
+                                        popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                        if (popup.style.display === 'block') {
+                                            popup.querySelector('input').focus();
+                                        }
+                                        e.stopPropagation();
+                                    });
+                                    document.addEventListener('click', function(e) {
+                                        if (!popup.contains(e.target) && e.target !== label) {
+                                            popup.style.display = 'none';
+                                        }
+                                    });
+                                }
+                            });
+                        </script>
+                    </th>
+                    <th style="position:relative;">
+                        <span id="weldloc-search-label" style="cursor:pointer;">
+                            Weld Location <i class="bi bi-search" style="color:#0d6efd;"></i>
+                        </span>
+                        <div id="weldloc-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                            <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                                {% for key, value in request.GET.items %}
+                                                                    {% if key != 'search_weldloc' and value %}
+                                                                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                                <input type="text" name="search_weldloc" value="{{ request.GET.search_weldloc|default:'' }}" placeholder="Search Weld Location..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                                {% if request.GET.search_weldloc %}
+                                                                    <a href="?{% for key, value in request.GET.items %}{% if key != 'search_weldloc' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                                {% endif %}
+                            </form>
+                        </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                var label = document.getElementById('weldloc-search-label');
+                                var popup = document.getElementById('weldloc-search-popup');
+                                if(label && popup) {
+                                    label.addEventListener('click', function(e) {
+                                        popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                        if (popup.style.display === 'block') {
+                                            popup.querySelector('input').focus();
+                                        }
+                                        e.stopPropagation();
+                                    });
+                                    document.addEventListener('click', function(e) {
+                                        if (!popup.contains(e.target) && e.target !== label) {
+                                            popup.style.display = 'none';
+                                        }
+                                    });
+                                }
+                            });
+                        </script>
+                    </th>
+                    <th>Material</th>
+                    <th>Grade</th>
+                    <th>Joint Category</th>
+                    <th style="position:relative;">
+                        <span id="size-search-label" style="cursor:pointer;">
+                            Size <i class="bi bi-search" style="color:#0d6efd;"></i>
+                        </span>
+                        <div id="size-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                            <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                                {% for key, value in request.GET.items %}
+                                                                    {% if key != 'search_size' and value %}
+                                                                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                                                                    {% endif %}
+                                                                {% endfor %}
+                                                                <input type="text" name="search_size" value="{{ request.GET.search_size|default:'' }}" placeholder="Search Size..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                                {% if request.GET.search_size %}
+                                                                    <a href="?{% for key, value in request.GET.items %}{% if key != 'search_size' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                                {% endif %}
+                            </form>
+                        </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                var label = document.getElementById('size-search-label');
+                                var popup = document.getElementById('size-search-popup');
+                                if(label && popup) {
+                                    label.addEventListener('click', function(e) {
+                                        popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                        if (popup.style.display === 'block') {
+                                            popup.querySelector('input').focus();
+                                        }
+                                        e.stopPropagation();
+                                    });
+                                    document.addEventListener('click', function(e) {
+                                        if (!popup.contains(e.target) && e.target !== label) {
+                                            popup.style.display = 'none';
+                                        }
+                                    });
+                                }
+                            });
+                        </script> 
+                    </th>
+                    <th>Schedule</th>
+                    <th>Wall Thickness</th>
+                    <th class="text-center" style="position:relative;">
+    <span id="action-search-label" style="cursor:pointer;">
+        Actions <i class="bi bi-search" style="color:#0d6efd;"></i>
+    </span>
+    <div id="action-search-popup" style="display:none; position:absolute; top:110%; left:50%; transform:translateX(-50%); background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+        <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                        {% for key, value in request.GET.items %}
+                            {% if key != 'search_action_status' and value %}
+                                <input type="hidden" name="{{ key }}" value="{{ value }}">
+                            {% endif %}
+                        {% endfor %}
+                        <select name="search_action_status" class="form-select" style="width:140px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                <option value="">-- Select Action --</option>
+                                <option value="fit_comp" {% if request.GET.search_action_status == 'fit_comp' %}selected{% endif %}>Fit-Comp</option>
+                                <option value="fitup" {% if request.GET.search_action_status == 'fitup' %}selected{% endif %}>Fitup</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                        {% if request.GET.search_action_status %}
+                            <a href="?{% for key, value in request.GET.items %}{% if key != 'search_action_status' and value %}{{ key }}={{ value|urlencode }}&{% endif %}{% endfor %}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                        {% endif %}
+        </form>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var label = document.getElementById('action-search-label');
+            var popup = document.getElementById('action-search-popup');
+            if(label && popup) {
+                label.addEventListener('click', function(e) {
+                    popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                    if (popup.style.display === 'block') {
+                        var select = popup.querySelector('select');
+                        if(select) select.focus();
+                    }
+                    e.stopPropagation();
+                });
+                document.addEventListener('click', function(e) {
+                    if (!popup.contains(e.target) && e.target !== label) {
+                        popup.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for jointinfo in jointinfos %}
+                <tr>
+                    <td>{{ forloop.counter0|add:page_obj.start_index }}</td>               
+                    <td>{{ jointinfo.dwgno.dwgno }}</td>
+<script>
+
+</script>
+                    <td>{{ jointinfo.spoolno.spoolno }}</td>
+                    <td>{{ jointinfo.jointno }}</td>
+                    <td>{{ jointinfo.jointtype.jointtype }}</td>
+                    <td>{{ jointinfo.weld_location }}</td>
+                    <td>{{ jointinfo.mats.material }}</td>
+                    <td>{{ jointinfo.matsgrade.matsgrade }}</td>
+                    <td>
+                        {% if jointinfo.jt_category %}
+                            {% if jointinfo.jt_category.jtcategory == 'JORG' %}
+                                <span class="badge bg-primary">{{ jointinfo.jt_category.jtcategory }}</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">{{ jointinfo.jt_category.jtcategory }}</span>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ jointinfo.size_display }}</td>
+                    <td>{{ jointinfo.sch }}</td>
+                    <td>{{ jointinfo.wallthk }}</td>
+                    <td class="text-center">
+                        <div class="d-flex justify-content-center gap-2">
+                            {% if jointinfo.is_fituped %}
+                                {% if request.user.is_superuser %}
+                                    <!-- Superuser เห็นปุ่มทั้งหมด -->
+                                    <a href="{% url 'jointinfo_update' jointinfo.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                    <a href="{% url 'jointinfo_delete' jointinfo.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                                    <button class="btn btn-sm btn-outline-success" disabled>Fit-Comp</button>
+                                {% else %}
+                                    <!-- ผู้ใช้ทั่วไปเห็นปุ่ม Fit-Comp -->
+                                    <button class="btn btn-sm btn-outline-success" disabled>Fit-Comp</button>
+                                {% endif %}
+                            {% else %}
+                                <!-- ผู้ใช้ที่มีสิทธิ์เห็นปุ่ม Edit และ Delete -->
+                                {% if perms.ppms.can_edit_jointinfo %}
+                                    <a href="{% url 'jointinfo_update' jointinfo.pk %}" class="btn btn-sm btn-outline-warning">Edit</a>
+                                {% endif %}
+                                {% if perms.ppms.can_delete_jointinfo %}
+                                    <a href="{% url 'jointinfo_delete' jointinfo.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+                                {% endif %}
+                                {% if perms.ppms.can_add_fitupinfo %}
+                                <!-- ปุ่มสร้าง Fitup -->
+                                <a href="{% url 'fitupinfo_create' %}?project_id={{ selected_project.id }}&dwgno={{ jointinfo.dwgno.id }}&spoolno={{ jointinfo.spoolno.id }}&jointno={{ jointinfo.id }}" 
+                                class="btn btn-sm btn-outline-primary">Fitup</a>
+                            {% endif %}
+                            {% endif %} 
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="12" class="text-center text-muted">No joint information found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+     <!-- Pagination -->
+    <!-- Pagination -->
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1{% if selected_project %}&project_id={{ selected_project.id }}{% endif %}">First</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if selected_project %}&project_id={{ selected_project.id }}{% endif %}">Previous</a>
+        </li>
+        {% endif %}
+        <li class="page-item disabled">
+            <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if selected_project %}&project_id={{ selected_project.id }}{% endif %}">Next</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if selected_project %}&project_id={{ selected_project.id }}{% endif %}">Last</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

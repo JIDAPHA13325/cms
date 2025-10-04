@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">    
+
+    <!-- Dropdown สำหรับเลือกโปรเจกต์ -->
+    <form method="get" class="mb-4">
+        <label for="projectSelector" class="form-label">Select Project:</label>
+        <select id="projectSelector" name="project_id" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Select a Project --</option>
+            {% for project in user_projects %}
+            <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>
+                {{ project.pjname }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <!-- ฟิลด์สำหรับกรองข้อมูล -->
+        <div class="row mt-3">
+            <div class="col-md-3">
+                <input type="text" name="search_lineclass" class="form-control" placeholder="Filter by Line Class" value="{{ search_lineclass }}">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="search_ndt_method" class="form-control" placeholder="Filter by NDT Method" value="{{ search_ndt_method }}">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="search_ndt_result" class="form-control" placeholder="Filter by NDT Result" value="{{ search_ndt_result }}">
+            </div>
+            <div class="col-md-3">
+                <input type="text" name="search_welder_no" class="form-control" placeholder="Filter by Welder No" value="{{ search_welder_no }}">
+            </div>
+        </div>
+        <div class="mt-3 d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary">Filter</button> |
+            <a href="?project_id={{ selected_project_id }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <!-- ตารางข้อมูล -->
+    {% if page_obj %}
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">NDT Summary By Lineclass</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>Line Class</th>
+                            <th>NDT Method</th>
+                            <th>NDT Result</th>
+                            <th>Total Joints</th>
+                            <th>Total Welds</th>
+                            <th>Total NDT Requests</th>
+                            <th>Welder No 1</th>
+                            <th>Welder No 2</th>
+                            <th>Welder No 3</th>
+                            <th>Welder No 4</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in page_obj %}
+                        <tr>
+                            <td>{{ item.dwgno__lineclass }}</td>
+                            <td>{{ item.ndtinfo__ndt_method__ndtmethod }}</td>
+                            <td class="{% if item.ndtinfo__ndt_result == 'Failed' %}text-danger{% elif item.ndtinfo__ndt_result == 'Passed' %}text-success{% endif %}">
+                                {{ item.ndtinfo__ndt_result }}
+                            </td>
+                            <td>{{ item.total_joints }}</td>
+                            <td>{{ item.total_welds }}</td>
+                            <td>{{ item.total_ndt_requests }}</td>
+                            <td>{{ item.weldinfo__welder_no1__welderno }}</td>
+                            <td>{{ item.weldinfo__welder_no2__welderno }}</td>
+                            <td>{{ item.weldinfo__welder_no3__welderno }}</td>
+                            <td>{{ item.weldinfo__welder_no4__welderno }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ page_obj.next_page_number }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <p class="text-center">Please select a project to view data.</p>
+    {% endif %}
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

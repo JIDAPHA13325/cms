@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h1 class=" text-center">DRAWING VERSIONING CONTROL</h1>
+
+   <div class="mb-3">
+        {% if projects.count == 1 %}
+            <span class="text-muted">
+                Project: <strong>{{ projects.0.pjno }}</strong> - {{ projects.0.pjname }}
+                {# Show contractor if all dwgno_list have the same contractor #}
+                {% with dwg=dwgno_list.0 %}
+                    {% if dwg and dwg.ctr %}
+                        <span class="ms-2">
+                            Contractor: <strong>{{ dwg.ctr.sub_con_no }}</strong> - {{ dwg.ctr.sub_con_name }}
+                        </span>
+                    {% endif %}
+                {% endwith %}
+            </span>
+        {% elif projects.count > 1 %}
+            <span class="text-muted">
+                You have access to multiple projects. 
+            </span>
+        {% else %}
+            <span class="text-danger">No project information available.</span>
+        {% endif %}
+    </div>
+   <!-- filepath: d:\DJ\cmsgcme090525\ppms\templates\dwgfconinfo\list.html -->
+<form method="get" class="mb-4">
+    <input type="hidden" name="project_id" value="{{ selected_project }}">
+    <div class="form-group">
+        <label for="search_dwgno">Search Drawing No:</label>
+        <div class="d-flex">
+            <input type="text" name="search_dwgno" id="search_dwgno" class="form-control me-2" value="{{ search_dwgno }}" placeholder="Enter Drawing No">
+            <select name="filter_revision" class="form-control me-2">
+                <option value="">-- All Revisions --</option>
+                <option value="2+" {% if filter_revision == '2+' %}selected{% endif %}>Rev. 2+</option>
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-primary me-2">Search</button>
+            <a href="?project_id={{ selected_project }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+    <table class="table table-bordered">
+        <thead> 
+            <tr>
+                <th>ID</th>
+                <th>Drawing No</th>
+                <th>Line Class</th>
+                <th>Sheet No</th>
+                <th>Revision No</th>
+                <th>Strees Category</th>
+                <th>Calculation No</th>
+                <th>Documents</th>
+                <th>Upload</th>
+            </tr>
+        </thead>
+        <tbody>
+    {% for dwg in dwgno_list %}
+    {% with calc=dwg.calc_no|stringformat:'s'|cut:' '|cut:'\t'|cut:'\r'|cut:'\n' %}
+    {% if highlight_dwgno_list and dwg.dwgno in highlight_dwgno_list or calc and calc != 'None' %}
+    <tr class="row-blink" style="background-color: #e60d1f !important; color: #d50000 !important;">
+        <td style="color: #d50000 !important;">{{ forloop.counter0|add:dwgno_list.start_index }}</td>
+        <td style="color: #d50000 !important;">{{ dwg.dwgno }}</td>
+        <td style="color: #d50000 !important;">{{ dwg.lineclass }}</td>
+        <td style="color: #d50000 !important;">{{ dwg.shtno }}</td>
+        <td style="color: #d50000 !important;">{{ dwg.revno }}</td>
+        <td style="color: #d50000 !important;">{{ dwg.str_catg }}</td>
+        <td style="color: #d50000 !important;">{{ dwg.calc_no }}</td>
+        <td>
+            <ul>
+                {% for document in dwg.dwgfconinfo_set.all %}
+                <li>
+                    Rev. {{ document.version }}: 
+                    {% if document.file %}
+                    <a href="{{ document.file.url }}" target="_blank">Views</a>
+                    {% else %}
+                    No file
+                    {% endif %}
+                    <form method="post" action="{% url 'dwgfconinfo_delete' document.id %}?project_id={{ selected_project }}&page={{ dwgno_list.number }}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                </li>
+                {% empty %}
+                <li>No documents uploaded.</li>
+                {% endfor %}
+            </ul>
+        </td>
+        <td>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="dwgno" value="{{ dwg.id }}">
+                <input type="file" name="file" class="form-control mb-2" required>
+                <button type="submit" class="btn btn-sm btn-outline-primary btn-sm">Upload</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}
+    <tr>
+        <td>{{ forloop.counter0|add:dwgno_list.start_index }}</td>
+        <td>{{ dwg.dwgno }}</td>
+        <td>{{ dwg.lineclass }}</td>
+        <td>{{ dwg.shtno }}</td>
+        <td>{{ dwg.revno }}</td>
+        <td>{{ dwg.str_catg }}</td>
+        <td>{{ dwg.calc_no }}</td>
+        <td>
+            <ul>
+                {% for document in dwg.dwgfconinfo_set.all %}
+                <li>
+                    Rev. {{ document.version }}: 
+                    {% if document.file %}
+                    <a href="{{ document.file.url }}" target="_blank">Views</a>
+                    {% else %}
+                    No file
+                    {% endif %}
+                    <form method="post" action="{% url 'dwgfconinfo_delete' document.id %}?project_id={{ selected_project }}&page={{ dwgno_list.number }}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-danger btn-sm">Delete</button>
+                    </form>
+                </li>
+                {% empty %}
+                <li>No documents uploaded.</li>
+                {% endfor %}
+            </ul>
+        </td>
+        <td>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="dwgno" value="{{ dwg.id }}">
+                <input type="file" name="file" class="form-control mb-2" required>
+                <button type="submit" class="btn btn-sm btn-outline-primary btn-sm">Upload</button>
+            </form>
+        </td>
+    </tr>
+    {% endif %}
+    {% endwith %}
+    {% empty %}
+    <tr>
+        <td colspan="9" class="text-center">No drawings found.</td>
+    </tr>
+    {% endfor %}
+</tbody>
+    </table>
+   
+
+<!-- Pagination Controls -->
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        <!-- ปุ่ม Previous -->
+        {% if dwgno_list.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?project_id={{ selected_project }}&page={{ dwgno_list.previous_page_number }}" aria-label="Previous">
+                <span aria-hidden="true">&laquo; Previous</span>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">&laquo; Previous</span>
+        </li>
+        {% endif %}
+
+        <!-- หมายเลขหน้า (แสดงเฉพาะ 3 หมายเลข) -->
+        {% for num in dwgno_list.paginator.page_range %}
+        {% if num >= dwgno_list.number|add:-1 and num <= dwgno_list.number|add:1 %}
+        <li class="page-item {% if dwgno_list.number == num %}active{% endif %}">
+            <a class="page-link" href="?project_id={{ selected_project }}&page={{ num }}">{{ num }}</a>
+        </li>
+        {% endif %}
+        {% endfor %}
+
+        <!-- ปุ่ม Next -->
+        {% if dwgno_list.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?project_id={{ selected_project }}&page={{ dwgno_list.next_page_number }}" aria-label="Next">
+                <span aria-hidden="true">Next &raquo;</span>
+            </a>
+        </li>
+        {% else %}
+        <li class="page-item disabled">
+            <span class="page-link">Next &raquo;</span>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+</div>
+<style>
+.row-blink {
+    animation: blinker 2s linear infinite;
+    color: #d50000 !important;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+}
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

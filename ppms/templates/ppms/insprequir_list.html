@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Inspection Requirement List By Drawing</h2>
+
+    <div class="row align-items-center mb-3">
+        <!-- Dropdown สำหรับเลือกโปรเจ็กต์ -->
+        <div class="col-md-6">
+            <form method="GET">
+                <select name="project_id" class="form-select" onchange="this.form.submit()">
+                    <option value="">-- Select Project --</option>
+                    {% for project in projects %}
+                    <option value="{{ project.id }}" {% if selected_project == project.id|stringformat:"s" %}selected{% endif %}>
+                        {{ project.pjno }} - {{ project.pjname }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+        <!-- ปุ่ม Add New -->
+        {% if selected_project %}
+        <div class="col-md-6 text-end">           
+            <a href="{% url 'insprequir_create' %}?project_id={{ selected_project }}" class="btn btn-outline-primary blinking">
+                <i class="bi bi-bullseye"></i> + Add New Requirement
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if selected_project %}
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Drawing No</th>
+                <th>NDT Method</th>
+                <th>Percent</th>
+                <th>Inspection No</th>
+                <th>WPS No</th>
+                <th>Paint System</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for obj in insprequirs %}
+            <tr>
+                <td>{{ obj.dwgno.dwgno }}</td>
+                <td>{{ obj.ndt_method }}</td>
+                <td>{{ obj.percent }}</td>
+                              
+                <td>{{ obj.inspectio_no }}</td>
+                <td>{{ obj.wps_no }}</td>
+                <td>{{ obj.paint_system }}</td>
+                <td>
+                    <a href="{% url 'insprequir_update' obj.pk %}?project_id={{ selected_project }}"class="btn btn-outline-warning">Edit</a>
+                    <a href="{% url 'insprequir_delete' obj.pk %}?project_id={{ selected_project }}"class="btn btn-outline-danger">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="text-center">No data.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+        <div class="alert alert-info mt-4 text-center">
+           Please select a project to view inspection requirements.
+        </div>
+    {% endif %}
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

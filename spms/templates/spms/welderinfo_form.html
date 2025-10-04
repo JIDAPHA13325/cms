@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">
+        {% if form.instance.pk %}EDIT WELDER INFORMATION{% else %}WELDER INFORMATION{% endif %}
+    </h1>
+    <form method="POST" enctype="multipart/form-data" id="welderinfo-form">
+        {% csrf_token %}
+        <div class="row">
+            <!-- คอลัมน์ซ้าย -->
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_crid" class="form-label">Contractor ID</label>
+                    {{ form.crid }}
+                </div>
+                 <div class="mb-3">
+                    <label for="id_citizenid" class="form-label">Citizen ID</label>
+                    {{ form.citizenid }}
+                    {% if form.citizenid.errors %}
+                        <div class="alert alert-danger mt-2">
+                            {% for error in form.citizenid.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div> 
+                <div class="mb-3">
+                    <label for="id_qf_mats" class="form-label">Qualified Materials</label>
+                    {{ form.qf_mats }}
+                </div>
+                <div class="mb-3">
+                    <label for="id_attatch" class="form-label">Attachment</label>
+                    {{ form.attatch }}
+                </div>
+            </div>
+            <!-- คอลัมน์ขวา -->
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_nameFL" class="form-label">Welder Name</label>
+                    {{ form.nameFL }}
+                </div>
+               <div class="mb-3">
+                    <label for="id_welderno" class="form-label">Welder Number</label>
+                    {{ form.welderno }}
+                    {% if form.welderno.errors %}
+                        <div class="alert alert-danger mt-2">
+                            {% for error in form.welderno.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                        <script>
+                        // Focus the welderno field if error exists (allow user to correct immediately)
+                        document.addEventListener('DOMContentLoaded', function() {
+                            var welderField = document.getElementById('id_welderno');
+                            if (welderField) {
+                                welderField.focus();
+                                welderField.select();
+                            }
+                        });
+                        </script>
+                    {% endif %}
+                </div>
+                <div class="mb-3">
+                    <label for="id_qf_size" class="form-label">Qualified Size</label>
+                    {{ form.qf_size }}
+                </div>
+                
+                <div class="mb-3" style="display: none;">
+                    <label for="id_wd_sts" class="form-label">Welder Status</label>
+                    {{ form.wd_sts }}
+                </div>
+            </div>
+        </div>
+        <div class="d-flex justify">
+            <button type="submit" class="btn btn-sm btn-outline-primary mx-2">Save</button>
+            <a href="{% url 'welderinfo_list' %}" class="btn btn-sm btn-outline-secondary mx-2">Cancel</a>
+        </div>
+    </form>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Field order: left-to-right (crid -> nameFL -> citizenid -> welderno -> qf_mats -> qf_size -> attatch)
+    const fieldIds = [
+        'id_crid',
+        'id_nameFL', 'id_citizenid',
+        'id_welderno', 'id_qf_mats',
+        'id_qf_size',
+    ];
+    const fields = fieldIds.map(id => document.getElementById(id));
+
+    // Check for missing fields and show error if any
+    let hasError = false;
+    fields.forEach((f, i) => {
+        if (!f) {
+            hasError = true;
+            console.error('Field not found:', fieldIds[i]);
+        }
+    });
+    if (hasError) {
+        alert('Error: Some input fields were not found in the form. Please check the field IDs.');
+        return;
+    }
+
+    // ไม่ต้อง disable field ใด ๆ ทุกช่อง enable เสมอ
+    // แต่ยังคงลำดับการกรอก: ถ้า field ก่อนหน้ายังไม่กรอก ให้เตือนและ blur
+    fields.forEach((f, i) => {
+        if (i === 0) return;
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('Please complete the previous field first.');
+                f.blur();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

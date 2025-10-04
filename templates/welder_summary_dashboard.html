@@ -1,0 +1,305 @@
+{% extends "base.html" %}
+{% block content %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css" rel="stylesheet">
+<div class="container mt-5">
+    <h1 class="text-center welding-summary-title">WELDING SUMMARY</h1>
+<style>
+    .welding-summary-title {
+        font-size: 2.2rem !important;
+        font-weight: bold;
+        letter-spacing: 2px;
+    }
+</style>
+
+    <!-- Dropdown สำหรับเลือกโปรเจกต์ -->
+    <form method="get" class="mb-4">
+        <label for="projectSelector" class="form-label">Select Project:</label>
+        <select id="projectSelector" name="project_id" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Select a Project --</option>
+            {% for project in user_projects %}
+            <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>
+                {{ project.pjno }}-{{ project.pjname }}
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+    
+    {% if selected_project_id %}
+    <!-- ตารางสำหรับ Inspection Requests -->
+    <h3>Inspection Required</h3>
+    <table class="table table-bordered table-striped mt-4">
+        <thead class="custom-table-header">
+            <tr>
+                <th>Lineclass</th>
+                <th>NDT Method</th>
+                <th>Percentage</th>                
+                <th>Inspection Request No</th>
+                <th>WPS No</th>
+                <th>Reference Document</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for request in page_requests %}
+            <tr data-toggle="collapse" data-target="#details-{{ forloop.counter }}" class="accordion-toggle">
+                <td>
+                    <span class="toggle-icon">&#9654;</span> <!-- Right arrow -->
+                    {{ request.lineclass.lineclass }}
+                </td>
+                <td>{{ request.ndt_method }}</td>
+                <td>{{ request.percent }}%</td>                
+                <td>{{ request.insrq_no }}</td>
+                <td>{{ request.wps_no }}</td>
+                <td>
+                    {% if request.refer_doc %}
+                    <a href="{{ request.refer_doc.url }}" target="_blank">View Document</a>
+                    {% else %}
+                    N/A
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="7" class="hiddenRow">
+                    <div id="details-{{ forloop.counter }}" class="collapse">
+                        <table class="table table-bordered table-striped mt-2">
+                            <thead class="custom-table-header">
+                                <tr>
+                                    <th style="position:relative;">
+                                        <span id="jointloc-search-label" style="cursor:pointer;">
+                                            Joint Location <i class="fas fa-search"></i>
+                                        </span>
+                                        <div id="jointloc-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                            <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                <input type="hidden" name="project_id" value="{{ selected_project_id }}">
+                                                <input type="text" name="search_jointloc" value="{{ request.GET.search_jointloc|default:'' }}" placeholder="Search Joint Location..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                {% if request.GET.search_jointloc %}
+                                                    <a href="?project_id={{ selected_project_id }}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                {% endif %}
+                                            </form>
+                                        </div>
+                                        <script> 
+                                            document.addEventListener('DOMContentLoaded', function() {
+                                                var label = document.getElementById('jointloc-search-label');
+                                                var popup = document.getElementById('jointloc-search-popup');
+                                                label.addEventListener('click', function(e) {
+                                                    popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                                    if (popup.style.display === 'block') {
+                                                        popup.querySelector('input').focus();
+                                                    }
+                                                    e.stopPropagation();
+                                                });
+                                                document.addEventListener('click', function(e) {
+                                                    if (!popup.contains(e.target) && e.target !== label) {
+                                                        popup.style.display = 'none';
+                                                    }
+                                                });
+                                            });
+                                        </script>
+                                    </th>
+                                    <th>NDT Result</th>
+                                    <th>Total Joints</th>
+                                    <th>Total Welds</th>
+                                    <th>Total NDT Requests</th>
+                                    <th style="position:relative;">
+                                        <span id="welder1-search-label" style="cursor:pointer;">
+                                            Welder No 1 <i class="fas fa-search"></i>
+                                        </span>
+                                        <div id="welder1-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                            <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                <input type="hidden" name="project_id" value="{{ selected_project_id }}">
+                                                <input type="text" name="search_welder1" value="{{ request.GET.search_welder1|default:'' }}" placeholder="Search Welder No 1..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                {% if request.GET.search_welder1 %}
+                                                    <a href="?project_id={{ selected_project_id }}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                {% endif %}
+                                            </form>
+                                        </div>
+                                        <script>
+                                            document.addEventListener('DOMContentLoaded', function() {
+                                                var label = document.getElementById('welder1-search-label');
+                                                var popup = document.getElementById('welder1-search-popup');
+                                                label.addEventListener('click', function(e) {
+                                                    popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                                    if (popup.style.display === 'block') {
+                                                        popup.querySelector('input').focus();
+                                                    }
+                                                    e.stopPropagation();
+                                                });
+                                                document.addEventListener('click', function(e) {
+                                                    if (!popup.contains(e.target) && e.target !== label) {
+                                                        popup.style.display = 'none';
+                                                    }
+                                                });
+                                            });
+                                        </script>
+                                    </th>
+                                    <th>Welder No 2</th>
+                                    <th>Welder No 3</th>
+                                    <th>Welder No 4</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in jointinfo_summary %}
+                                {% if item.dwgno__lineclass == request.lineclass.lineclass and item.ndtinfo__ndt_method__ndtmethod == request.ndt_method.ndtmethod %}
+                                <tr>
+                                    <td>{{ item.weld_location }}</td>
+                                    <td class="{% if item.ndtinfo__ndt_result == 'Failed' %}text-danger blinking{% elif item.ndtinfo__ndt_result == 'Passed' %}text-success{% endif %}">
+                                        {{ item.ndtinfo__ndt_result }}
+                                    </td>
+                                    <td>{{ item.total_joints }}</td>
+                                    <td>{{ item.total_welds }}</td>
+                                    <td>{{ item.total_ndt_requests }}</td>
+                                    <td>{{ item.weldinfo__welder_no1__welderno }}</td>
+                                    <td>{{ item.weldinfo__welder_no2__welderno }}</td>
+                                    <td>{{ item.weldinfo__welder_no3__welderno }}</td>
+                                    <td>{{ item.weldinfo__welder_no4__welderno }}</td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <!-- Pagination for Inspection Requests -->
+<div class="pagination text-center">
+    <span class="step-links">
+        {% if page_requests.has_previous %}
+        <a href="?project_id={{ selected_project_id }}&page_requests=1" class="btn btn-outline-primary">
+            <i class="fas fa-angle-double-left"></i> First
+        </a>
+        <span class="current">
+            Page {{ page_requests.number }} of {{ page_requests.paginator.num_pages }}
+        </span>
+        <a href="?project_id={{ selected_project_id }}&page_requests={{ page_requests.previous_page_number }}" class="btn btn-outline-primary">
+            <i class="fas fa-angle-left"></i> Previous
+        </a>
+        {% endif %}
+
+       
+
+        {% if page_requests.has_next %}
+        <a href="?project_id={{ selected_project_id }}&page_requests={{ page_requests.next_page_number }}" class="btn btn-outline-primary">
+            Next <i class="fas fa-angle-right"></i>
+        </a>
+        <span class="current">
+            Page {{ page_requests.number }} of {{ page_requests.paginator.num_pages }}
+        </span>
+        <a href="?project_id={{ selected_project_id }}&page_requests={{ page_requests.paginator.num_pages }}" class="btn btn-outline-primary">
+            Last <i class="fas fa-angle-double-right"></i>
+        </a>
+        {% endif %}
+    </span>
+</div>
+</div>
+{% else %}
+<p class="text-center">Please select a project to view data.</p>
+{% endif %}
+
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const toggles = document.querySelectorAll('[data-toggle="collapse"]');
+        toggles.forEach(toggle => {
+            toggle.addEventListener('click', function () {
+                const target = document.querySelector(this.dataset.target);
+                const icon = this.querySelector('.toggle-icon');
+                if (target) {
+                    target.classList.toggle('show');
+                    if (icon) {
+                        icon.innerHTML = target.classList.contains('show') ? '&#9660;' : '&#9654;'; // Down arrow or right arrow
+                    }
+                }
+            });
+        });
+    });
+</script>
+<style>
+    .pagination {
+        display: flex;
+        justify-content: center; /* จัดให้อยู่ตรงกลาง */
+        margin-top: 20px; /* เพิ่มระยะห่างด้านบน */
+    }
+
+    .pagination .step-links a {
+        margin: 0 5px; /* เพิ่มระยะห่างระหว่างปุ่ม */
+        text-decoration: none; /* ลบเส้นใต้ */
+    }
+
+    .pagination .step-links .current {
+        margin: 0 10px; /* เพิ่มระยะห่างระหว่างข้อความ */
+        font-weight: bold; /* ทำให้ข้อความหนา */
+    }
+</style>
+<style>
+    .custom-table-header {
+        background-color: #007bff !important; /* สีน้ำเงิน */
+        color: white !important; /* สีข้อความ */
+        text-align: center !important;
+    }
+
+    .table tbody tr {
+        background-color: #f8f9fa !important; /* สีเทาอ่อน */
+    }
+
+    .table tbody tr:hover {
+        background-color: #e9ecef !important; /* สีเทาเข้มขึ้น */
+    }
+
+    .hiddenRow {
+        background-color: #f1f1f1 !important; /* สีเทาอ่อน */
+    }
+
+    .table th, .table td {
+        border: 1px solid #dee2e6 !important; /* สีเทา */
+    }
+    .blinking {
+        animation: blinkingText 1s infinite !important;
+    }
+
+    @keyframes blinkingText {
+        0% { color: red !important; }
+        50% { color: transparent !important; }
+        100% { color: red !important; }
+    }
+    /* ...existing styles... */
+    .custom-table-header {
+        background-color: #007bff !important;
+        color: white !important;
+        text-align: center !important;
+        font-size: 0.95rem !important; /* ปรับขนาดหัวตาราง */
+    }
+
+    .table, .table th, .table td, .table tbody, .table thead, .table tfoot {
+        font-size: 0.95rem !important; /* ปรับขนาดตัวอักษรในตาราง */
+    }
+
+    .pagination, .pagination .step-links a, .pagination .step-links .current {
+        font-size: 0.95rem !important; /* ปรับขนาดตัวอักษรใน pagination */
+    }
+
+    h1, h3, h4, h5, h6 {
+        font-size: 1.2rem !important; /* ปรับขนาดหัวข้อ */
+    }
+</style>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+     <div class="card">
+         <div class="card-header" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+             <h5 class="card-title mb-0">
+                 {% if form.instance.pk %}EDIT FIT-UP INFORMATION{% else %}FIT-UP INFORMATION{% endif %}
+                </h5>
+            </div>
+        <div class="card-body">
+            <!-- Project Info -->
+            <div class="mb-3 text-muted">
+                {% if project %}
+                    Project: <strong>{{ project.pjno }}</strong> - {{ project.pjname }}
+                {% elif projects and projects|length == 1 %}
+                    Project: <strong>{{ projects.0.pjno }}</strong> - {{ projects.0.pjname }}
+                
+                {% endif %}
+            </div>
+            <form method="POST" id="fitup-form">
+                {% csrf_token %}
+                <!-- Drawing Info (ซ่อนแต่ยังอยู่ใน DOM) -->
+                <div class="mb-3" style="display: none;">
+                    <label for="id_dwgno" class="form-label">Drawing Number</label>
+                    {{ form.dwgno }}
+                </div>
+                <!-- Spool Info (ซ่อนแต่ยังอยู่ใน DOM) -->
+                <div class="mb-3" style="display: none;">
+                    <label for="id_spoolno" class="form-label">Spool Number</label>
+                    {{ form.spoolno }}
+                </div>
+                <!-- Joint Info (ซ่อนแต่ยังอยู่ใน DOM) -->
+                <div class="mb-3" style="display: none;">
+                    <label for="id_jointno" class="form-label">Joint Number</label>
+                    {{ form.jointno }}
+                </div>
+                <!-- MH1 -->
+                <div class="mb-3">
+                    <label for="id_mh1" class="form-label">Material Heat Number 1</label>
+                    {{ form.mh1 }}
+                </div>
+                <!-- MH2 -->
+                <div class="mb-3">
+                    <label for="id_mh2" class="form-label">Material Heat Number 2</label>
+                    {{ form.mh2 }}
+                </div>
+                <!-- Fitup Date -->
+                <div class="mb-3">
+                    <label for="id_fitup_date" class="form-label">Fit-up Date</label>
+                    {{ form.fitup_date }}
+                </div>
+                <!-- Fitup Status (ซ่อนแต่ยังอยู่ใน DOM) -->
+                <div class="mb-3" style="display: none;">
+                    <label for="id_fitup_sts" class="form-label">Fitup Status</label>
+                    {{ form.fitup_sts }}
+                </div>
+                <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    // ...existing code...
+                    // ตั้งค่า Fitup Status เป็นวันปัจจุบัน (ถ้า input มีอยู่)
+                    var fitupSts = document.getElementById('id_fitup_sts');
+                    if (fitupSts && !fitupSts.value) {
+                        const today = new Date();
+                        // รูปแบบ yyyy-mm-dd
+                        const yyyy = today.getFullYear();
+                        const mm = String(today.getMonth() + 1).padStart(2, '0');
+                        const dd = String(today.getDate()).padStart(2, '0');
+                        fitupSts.value = `${yyyy}-${mm}-${dd}`;
+                    }
+                });
+                </script>
+                <!-- Buttons -->
+                <div class="card-footer bg-transparent text-end mt-4">
+                    <button type="submit" class="btn btn-outline-primary me-2" id="saveBtn">Save</button>
+                    <a href="{% url 'fitupinfo_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ลำดับฟิลด์ที่ต้องกรอกทีละขั้น
+    const fieldIds = ['id_mh1', 'id_mh2', 'id_fitup_date'];
+    const fields = fieldIds.map(id => document.getElementById(id));
+    const saveBtn = document.getElementById('saveBtn');
+
+    // ปิดทุกฟิลด์ยกเว้น MH1
+    fields.forEach((f, i) => { if (i !== 0) { f.disabled = true; } });
+
+    // ไล่ enable ทีละฟิลด์เมื่อกรอกครบ
+    fields.forEach((f, i) => {
+        if (i === 0) return; // ข้าม MH1
+        fields[i-1].addEventListener('input', function() {
+            if (fields[i-1].value) {
+                fields[i].disabled = false;
+            } else {
+                for (let j = i; j < fields.length; j++) {
+                    fields[j].disabled = true;
+                    fields[j].value = '';
+                }
+            }
+            checkAllFilled();
+        });
+        f.addEventListener('input', checkAllFilled);
+        // ถ้าพยายาม focus ก่อนถึง step ให้เตือน
+        f.addEventListener('focus', function() {
+            if (!fields[i-1].value) {
+                alert('Please complete the previous field before proceeding.');
+                f.blur();
+            }
+        });
+    });
+
+    function checkAllFilled() {
+        if (fields.every(f => f && f.value)) {
+            saveBtn.classList.add('blinking');
+        } else {
+            saveBtn.classList.remove('blinking');
+        }
+    }
+    checkAllFilled();
+});
+</script>
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+{% endblock %}

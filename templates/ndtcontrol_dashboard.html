@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NDT Control Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mt-5 text-center">
+    <h1>NDT Control Dashboard</h1>
+    
+    <!-- Add Welding Summary Table -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Welding Summary by Drawing</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Drawing No</th>
+                                    <th>Line Class</th>
+                                    <th>Total Joints</th>
+                                    <th>Completed Welds</th>
+                                    <th>Total Welders</th>
+                                    <th>Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in weld_summary %}
+                                <tr>
+                                    <td>{{ item.dwgno__dwgno }}</td>
+                                    <td>{{ item.dwgno__lineclass }}</td>
+                                    <td>{{ item.total_joints }}</td>
+                                    <td>{{ item.completed_welds }}</td>
+                                    <td>
+                                        {{ item.total_welders }}
+                                        {% if item.total_welders > 0 %}
+                                        <button type="button" 
+                                                class="btn btn-sm btn-info ms-2" 
+                                                data-bs-toggle="tooltip" 
+                                                data-bs-placement="top" 
+                                                title="Welder Numbers">
+                                            <i class="fas fa-info-circle"></i>
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar {% if item.completed_welds >= item.total_joints %}bg-success{% elif item.completed_welds >= item.total_joints|divisibleby:2 %}bg-info{% else %}bg-warning{% endif %}" 
+                                                 role="progressbar" 
+                                                 style="width: {% widthratio item.completed_welds item.total_joints 100 %}%"
+                                                 aria-valuenow="{% widthratio item.completed_welds item.total_joints 100 %}"
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100">
+                                                {% widthratio item.completed_welds item.total_joints 100 %}% 
+                                                ({{ item.completed_welds }}/{{ item.total_joints }})
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    })
+});
+</script>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

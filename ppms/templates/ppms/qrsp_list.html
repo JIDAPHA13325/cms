@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<div class="container mt-4">
+    <h1 class="text-center">PIPE SPOOL MANAGEMENT LIST</h1>
+
+    <!-- เลือกโปรเจกต์ -->
+    <form method="get" action="{% url 'qrsp_list' %}" id="projectForm">
+        <div class="form-group">
+            <label for="project">Select Project:</label>
+            <select name="project_id" id="project" class="form-control" onchange="document.getElementById('projectForm').submit();">
+                <option value="">-- Select Project --</option>
+                {% for project in projects %}
+                <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project %}selected{% endif %}>
+                    {{ project.pjno }} - {{ project.pjname }}
+                </option>
+                {% endfor %}
+            </select>
+        </div> 
+<script>
+// Auto-submit form when project is changed (for browsers with JS enabled)
+document.addEventListener('DOMContentLoaded', function() {
+    var projectSelect = document.getElementById('project');
+    if (projectSelect) {
+        projectSelect.addEventListener('change', function() {
+            document.getElementById('projectForm').submit();
+        });
+    }
+});
+</script>
+       
+        <!-- ช่องค้นหา dwgno -->
+        <div class="form-group mt-3">
+            <div class="row align-items-end">
+                <div class="col-md-4">
+                    <label for="dwgno">Search Drawing No:</label>
+                    <input type="text" name="search_dwgno" id="dwgno" class="form-control" placeholder="Enter Drawing No" value="{{ request.GET.search_dwgno }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="spoolno">Search Spool No:</label>
+                    <input type="text" name="search_spoolno" id="spoolno" class="form-control" placeholder="Enter Spool No" value="{{ request.GET.search_spoolno }}">
+                </div>
+                <div class="col-md-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary">Search</button>
+                    <a href="{% url 'qrsp_list' %}?project_id={{ selected_project }}" class="btn btn-outline-success">Clear</a>
+                </div>
+            </div>
+        </div>
+        
+     </form>
+    
+    {% if spool_list %}
+   <form method="post" action="{% url 'export_qrcode_pdf' %}">
+    {% csrf_token %}
+    <table class="table table-bordered mt-4">
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>Drawing No</th>                
+                <th>Spool No</th>                
+                <th>Paint Code</th>
+                <th>Spool Status</th>
+                <th>Spool Paint Status</th>
+                <th>Spool Location</th>
+                <th>Latitude</th>
+                <th>Longitude</th>               
+                <th>Updated At</th>
+                <th>Actions</th>
+            </tr> 
+        </thead>
+        <tbody>
+            {% for spool in spool_list %}
+            <tr>
+                <td><input type="checkbox" name="selected_spools" value="{{ spool.id }}" class="spool-checkbox"></td>
+                <td>{{ spool.dwgno.dwgno }}</td>                
+                <td>{{ spool.spoolno }}</td>
+                <td>{{ spool.dwgno.paintcode }}</td>
+                <td>{{ spool.qr_data.sp_sts|default:"-" }}</td>                
+                <td>{{ spool.qr_data.paint_sts|default:"-" }}</td>
+                <td>{{ spool.qr_data.sp_location|default:"-" }}</td>
+                <td>{{ spool.qr_data.latitude|default:"-" }}</td>
+                <td>{{ spool.qr_data.longitude|default:"-" }}</td>                
+                <td>{{ spool.qr_data.updated_at|date:"Y-m-d H:i" }}</td>
+                <td>
+                    {% if spool.qr_data %}
+                    <a href="{% url 'qrsp_update' spool.qr_data.id %}?project_id={{ selected_project }}&search_dwgno={{ request.GET.search_dwgno }}&page={{ spool_list.number }}" class="btn btn-sm btn-outline-warning btn-sm">Add Location</a>
+                    {% else %}
+                    <a href="{% url 'qrsp_create' %}?spool_id={{ spool.id }}&project_id={{ selected_project }}&search_dwgno={{ request.GET.search_dwgno }}&page={{ spool_list.number }}" class="btn btn-sm btn-outline-primary btn-sm">Pending</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <div class="d-flex gap-2 mb-3">
+        <button id="exportBtn" type="submit" class="btn btn-outline-success">Export QRCode</button>
+        <button id="exportCsvBtn" type="button" class="btn btn-outline-info">
+            <i class="bi bi-download"></i> Export CSV
+        </button>
+    </div>
+</form>
+<form id="csvExportForm" method="post" action="{% url 'qrsp_export_csv' %}" style="display: none;">
+    {% csrf_token %}
+    <input type="hidden" name="project_id" value="{{ selected_project }}">
+    <input type="hidden" name="search_dwgno" value="{{ request.GET.search_dwgno }}">
+</form>
+<script>
+    // เมื่อคลิก checkbox ให้ปุ่ม Export กระพริบต่อเนื่อง (จนกว่าจะเอา checkbox ออกหมด)
+    function updateBlinking() {
+        const anyChecked = Array.from(document.querySelectorAll('.spool-checkbox')).some(cb => cb.checked);
+        const qrBtn = document.getElementById('exportBtn');
+        const csvBtn = document.getElementById('exportCsvBtn');
+        
+        if (anyChecked) {
+            qrBtn.classList.add('blinking');
+            csvBtn.classList.add('blinking');
+            csvBtn.disabled = false;
+        } else {
+            qrBtn.classList.remove('blinking');
+            csvBtn.classList.remove('blinking');
+            csvBtn.disabled = true;
+        }
+    }
+    
+    document.querySelectorAll('.spool-checkbox').forEach(function(checkbox) {
+        checkbox.addEventListener('change', updateBlinking);
+    });
+    
+    // เรียกครั้งแรกเผื่อมี checked ตอนโหลด
+    updateBlinking();
+    
+    // Handle CSV Export button click
+    document.getElementById('exportCsvBtn').addEventListener('click', function() {
+        const checkedBoxes = Array.from(document.querySelectorAll('.spool-checkbox:checked'));
+        
+        if (checkedBoxes.length === 0) {
+            alert('Please select at least one spool to export.');
+            return;
+        }
+        
+        // เพิ่ม selected spools ลงใน hidden form
+        const csvForm = document.getElementById('csvExportForm');
+        
+        // ลบ hidden inputs เก่าออกก่อน
+        const oldInputs = csvForm.querySelectorAll('input[name="selected_spools"]');
+        oldInputs.forEach(input => input.remove());
+        
+        // เพิ่ม hidden inputs ใหม่ตาม checkbox ที่เลือก
+        checkedBoxes.forEach(function(checkbox) {
+            const hiddenInput = document.createElement('input');
+            hiddenInput.type = 'hidden';
+            hiddenInput.name = 'selected_spools';
+            hiddenInput.value = checkbox.value;
+            csvForm.appendChild(hiddenInput);
+        });
+        
+        // Submit form
+        csvForm.submit();
+    });
+
+    // Handle project selection change
+    document.getElementById('project').addEventListener('change', function() {
+        // ส่งคำขอใหม่เมื่อเปลี่ยนโปรเจกต์
+        document.getElementById('projectForm').submit();
+    });
+</script>
+<style>
+    .blinking {
+        animation: blink 1.5s linear infinite alternate;
+    }
+    @keyframes blink {
+        0%   { background-color: #198754; color: #fff; }
+        50%  { background-color: #fff; color: #198754; }
+        100% { background-color: #198754; color: #fff; }
+    }
+    
+    /* เพิ่ม style สำหรับปุ่ม disabled */
+    .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .pagination .page-link {
+        background: linear-gradient(135deg, #010416, #4019ac);
+        color: #fff;
+        border: none;
+        margin: 0 2px;
+    }
+    .pagination .page-link:hover, .pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #4019ac, #010416);
+        color: #ffdd57;
+    }
+    .pagination .page-item.active .page-link {
+        font-weight: bold;
+        border-radius: 0.25rem;
+    }
+</style>
+
+    {% else %}
+    <div class="alert alert-info mt-4">No spools found for this project.</div>
+    {% endif %}
+</div>
+
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center mt-4">
+        {% if spool_list.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?project_id={{ selected_project }}&search_dwgno={{ request.GET.search_dwgno }}&page={{ spool_list.previous_page_number }}" aria-label="Previous">
+                <span aria-hidden="true">&laquo;</span>
+            </a>
+        </li>
+        {% endif %}
+
+        {% for num in spool_list.paginator.page_range %}
+        <li class="page-item {% if spool_list.number == num %}active{% endif %}">
+            <a class="page-link" href="?project_id={{ selected_project }}&search_dwgno={{ request.GET.search_dwgno }}&page={{ num }}">{{ num }}</a>
+        </li>
+        {% endfor %}
+
+        {% if spool_list.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?project_id={{ selected_project }}&search_dwgno={{ request.GET.search_dwgno }}&page={{ spool_list.next_page_number }}" aria-label="Next">
+                <span aria-hidden="true">&raquo;</span>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+
+{% endblock %}

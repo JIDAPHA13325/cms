@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .blink {
+        animation: blinker 1s linear infinite;
+    }
+    
+    @keyframes blinker {
+        50% {
+            opacity: 0;
+        }
+    }
+    .small-text {
+        font-size: 1rem; /* Half the default size of <h2> */
+    }
+    body, .container, .card, .form-label, .form-control, .table, .btn, h1, h2, h3, h4, h5, h6 {
+    font-family: 'Roboto', Arial, sans-serif !important;
+}
+</style>
+
+<div class="container mt-10 text-center">
+    <h1 class="mb-4">WELDER PERFORMANCE </h1>
+    <div class="text-center mb-2">
+        <h2 class="small-text"><span id="current-date"></span>|<span id="current-time"></span></h2>       
+    </div>
+    <!-- Project Selection -->
+    <form method="get" class="mb-2">
+        <label for="projectSelector" class="form-label">Select Project:</label>
+        <select id="projectSelector" name="project_id" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Select a Project --</option>
+            {% for project in user_projects %}
+            <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>
+                {{ project.pjno }}-{{ project.pjname }} 
+            </option>
+            {% endfor %}
+        </select>
+       
+    </form>
+    
+
+    <!-- Display Welder Performance Data -->
+    {% if selected_project_id %}
+    <div class="card">
+       <div class="card-header" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+          
+          <form method="get" class="row g-2 align-items-center justify-content-end mt-2">
+    <!-- Hidden input to retain the selected project ID -->
+    <input type="hidden" name="project_id" value="{{ selected_project_id }}">
+
+    <!-- Welder No Search Input (move to leftmost and group left) -->
+    <div class="col-auto">
+        <label for="welder_no" class="form-label text-white mb-0">Welder No:</label>
+        <input type="text" id="welder_no" name="welder_no" class="form-control" placeholder="Search Welder No" value="{{ request.GET.welder_no }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-light" style="margin-top: 24px;">Search</button>
+    </div>
+    
+    <div class="col-auto">
+        <a href="?project_id={{ selected_project_id }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}" class="btn btn-light" style="margin-top: 24px;">
+            Cancel
+        </a>
+    </div>
+   
+
+    <!-- Start Date Input -->
+    <div class="col-auto ms-auto">
+        <label for="startDate" class="form-label text-white mb-0">Start Date:</label>
+        <input type="date" id="startDate" name="start_date" class="form-control" value="{{ request.GET.start_date }}">
+    </div>
+
+    <!-- End Date Input -->
+    <div class="col-auto">
+        <label for="endDate" class="form-label text-white mb-0">End Date:</label>
+        <input type="date" id="endDate" name="end_date" class="form-control" value="{{ request.GET.end_date }}">
+    </div>
+
+    <!-- Filter Button -->
+    <div class="col-auto">
+        <button type="submit" class="btn btn-light" style="margin-top: 24px;">Filter</button>
+    </div>
+</form>
+        </div>
+        <div class="card-body">
+            {% if page_obj %}
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Welder No</th>
+                                <th>Shoot Total Film</th>
+                                <th>Rejected Total Film</th>
+                                <th>Rejected %</th>
+                                <th>Status</th> <!-- New column -->
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for welder, data in page_obj %}
+                            <tr>
+                                <td>{{ welder }}</td>
+                                <td>{{ data.total_film }}</td>
+                                <td>
+                                    {% if data.total_film <= 79 %}
+                                        {% if data.total_rejected >= 5 %}
+                                            <span class="text-danger blink">{{ data.total_rejected }}</span>
+                                        {% elif data.total_rejected >= 4 %}
+                                            <span class="text-primary blink">{{ data.total_rejected }}</span>
+                                        {% elif data.total_rejected >= 3 %}
+                                            <span class="text-warning blink">{{ data.total_rejected }}</span>
+                                        {% else %}
+                                            <span class="text-dark blink">{{ data.total_rejected }}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        {{ data.total_rejected }}
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if data.total_film >= 80 %}
+                                        {% if data.reject_ratio >= 5 %}
+                                            <span class="text-danger blink">{{ data.reject_percentage|floatformat:2 }}%</span>
+                                        {% elif data.reject_ratio >= 4 %}
+                                            <span class="text-primary blink">{{ data.reject_percentage|floatformat:2 }}%</span>
+                                        {% elif data.reject_ratio >= 3 %}
+                                            <span class="text-warning blink">{{ data.reject_percentage|floatformat:2 }}%</span>
+                                        {% else %}
+                                            <span class="text-dark blink">{{ data.reject_percentage|floatformat:2 }}%</span>
+                                        {% endif %}
+                                    {% else %}
+                                        {{ data.reject_percentage|floatformat:2 }}%
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if data.total_film <= 79 %}
+                                        {% if data.total_rejected >= 5 %}
+                                            <span class="text-danger blink">Rejected</span>
+                                        {% elif data.total_rejected >= 4 %}
+                                            <span class="text-primary blink">Downgrade/Training</span>
+                                        {% elif data.total_rejected >= 3 %}
+                                            <span class="text-warning blink">Warning</span>
+                                        {% endif %}
+                                    {% else %}
+                                        {% if data.reject_ratio >= 5 %}
+                                            <span class="text-danger blink">Rejected</span>
+                                        {% elif data.reject_ratio >= 4 %}
+                                            <span class="text-primary blink">Downgrade/Training</span>
+                                        {% elif data.reject_ratio >= 3 %}
+                                            <span class="text-warning blink">Warning</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                                
+                                <!-- ซ่อนข้อมูลในช่อง Total Film Rejected -->
+                               
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">No data available.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-center text-warning">Please select a start date and end date to view the data.</p>
+            {% endif %}
+        </div>
+    </div>
+{% else %}
+    <p class="text-center text-danger">Please select a project to view the dashboard.</p>
+{% endif %}
+<!-- Pagination Controls -->
+<div class="d-flex justify-content-center mt-3">
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&project_id={{ selected_project_id }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}">Previous</a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}&project_id={{ selected_project_id }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&project_id={{ selected_project_id }}&start_date={{ request.GET.start_date }}&end_date={{ request.GET.end_date }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+
+</div>
+
+<script>
+    function updateCurrentDateTime() {
+        const currentDateElement = document.getElementById('current-date');
+        const currentTimeElement = document.getElementById('current-time');
+        const now = new Date();
+
+        // Format the date as YYYY-MM-DD
+        const date = now.toLocaleDateString('en-CA'); // ISO format (YYYY-MM-DD)
+        currentDateElement.textContent = date;
+
+        // Format the time as HH:MM:SS
+        const time = now.toLocaleTimeString();
+        currentTimeElement.textContent = time;
+    }
+
+    // Update the date and time every second
+    setInterval(updateCurrentDateTime, 1000);
+    updateCurrentDateTime(); // Initialize immediately
+</script>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

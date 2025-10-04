@@ -1,0 +1,327 @@
+{% extends 'base.html' %}
+{% load static %}
+
+<style>
+.blinking-btn {
+    animation: blinker-btn 1.5s linear infinite;
+}
+.blinking-row {
+    animation: blinker-row 2s linear infinite;
+}
+@keyframes blinker-btn {
+    50% { opacity: 0; }
+}
+@keyframes blinker-row {
+    50% { opacity: 0; }
+}
+</style>
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header text-white d-flex justify-content-between align-items-center"
+     style="background: linear-gradient(135deg, #010416, #4019ac);">
+    <h4 class="mb-0">TRACEABILITY SHEET LIST</h4>
+</div>
+   
+        <!-- Project Selection --> 
+        <div class="card-body">
+            <form method="get" id="projectForm" class="mb-4">
+    <div class="row align-items-end">
+        <div class="col-md-4">
+            <label for="project_id">Select Project:</label>
+            <select name="project_id" id="project_id" class="form-control" onchange="this.form.submit()" style="width: calc(100% + 5cm);">
+                <option value="">-- Select Project --</option>
+                {% for project in projects %}
+                    <option value="{{ project.id }}" {% if selected_project_id == project.id %}selected{% endif %}>
+                        {{ project.pjno }} - {{ project.pjname }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+</form>
+ 
+            {% if selected_project %}
+             <!-- Search Form -->
+                <form method="get" class="mb-4">
+                    <input type="hidden" name="project_id" value="{{ selected_project_id }}">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="search_dwgno">Drawing No:</label>
+                                <input type="text" name="search_dwgno" id="search_dwgno" 
+                                       class="form-control" value="{{ search_dwgno }}">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label for="search_lineno">Line No:</label>
+                                <input type="text" name="search_lineno" id="search_lineno" 
+                                       class="form-control" value="{{ search_lineno }}">
+                            </div>
+                        </div>
+                        <div class="col-md-2 align-self-end">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">Search</button>
+                            <a href="?project_id={{ selected_project_id }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+                        </div>
+                    </div>
+                </form>
+                <!-- Drawings Table -->
+                {% if drawings %}
+                    <form method="post" action="{% url 'generate_history_sheet' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="project_id" value="{{ selected_project }}">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-hover">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th>
+                                            <input type="checkbox" id="selectAll">
+                                        </th>
+                                        <th>Drawing No</th>
+                                        <th style="position:relative;">
+                                            <span id="lineno-search-label" style="cursor:pointer;">
+                                                Line No <i class="bi bi-search" style="color:#0d6efd;"></i>
+                                            </span>
+                                            <div id="lineno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                                <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                    <input type="hidden" name="project_id" value="{{ selected_project_id }}">
+                                                    <input type="text" name="search_lineno" value="{{ search_lineno|default:'' }}" placeholder="Search Line No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                    {% if search_lineno %}
+                                                        <a href="?project_id={{ selected_project_id }}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                    {% endif %}
+                                                </form>
+                                            </div>
+                                            <script>
+                                                document.addEventListener('DOMContentLoaded', function() {
+                                                    var label = document.getElementById('lineno-search-label');
+                                                    var popup = document.getElementById('lineno-search-popup');
+                                                    if(label && popup) {
+                                                        label.addEventListener('click', function(e) {
+                                                            popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                                            if (popup.style.display === 'block') {
+                                                                popup.querySelector('input').focus();
+                                                            }
+                                                            e.stopPropagation();
+                                                        });
+                                                        document.addEventListener('click', function(e) {
+                                                            if (!popup.contains(e.target) && e.target !== label) {
+                                                                popup.style.display = 'none';
+                                                            }
+                                                        });
+                                                    }
+                                                });
+                                            </script>
+                                        </th>
+                                        <th style="position:relative;">
+                                            <span id="lineclass-search-label" style="cursor:pointer;">
+                                                Line Class <i class="bi bi-search" style="color:#0d6efd;"></i>
+                                            </span>
+                                            <div id="lineclass-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                                <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                                    <input type="hidden" name="project_id" value="{{ selected_project_id }}">
+                                                    <input type="text" name="search_lineclass" value="{{ search_lineclass|default:'' }}" placeholder="Search Line Class..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                                    {% if search_lineclass %}
+                                                        <a href="?project_id={{ selected_project }}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                                    {% endif %}
+                                                </form>
+                                            </div>
+                                            <script>
+                                                document.addEventListener('DOMContentLoaded', function() {
+                                                    var label = document.getElementById('lineclass-search-label');
+                                                    var popup = document.getElementById('lineclass-search-popup');
+                                                    if(label && popup) {
+                                                        label.addEventListener('click', function(e) {
+                                                            popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+                                                            if (popup.style.display === 'block') {
+                                                                popup.querySelector('input').focus();
+                                                            }
+                                                            e.stopPropagation();
+                                                        });
+                                                        document.addEventListener('click', function(e) {
+                                                            if (!popup.contains(e.target) && e.target !== label) {
+                                                                popup.style.display = 'none';
+                                                            }
+                                                        });
+                                                    }
+                                                });
+                                            </script>
+                                        </th>
+                                        <th>Sheet No</th>
+                                        <th>Rev No</th>
+                                        <th>Welds Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for drawing in drawings %}
+                                    <tr>
+                                        <td>
+                                            <input type="checkbox" name="selected_drawing" 
+                                                   value="{{ drawing.id }}" class="drawing-radio">
+                                        </td>
+                                        <td>{{ drawing.dwgno }} | {{ drawing.ctr.sub_con_name }}</td>
+                                        <td>{{ drawing.lineno }}</td>
+                                        <td>{{ drawing.lineclass }}</td>
+                                        <td>{{ drawing.shtno }}</td>
+                                        <td>{{ drawing.revno }}</td> 
+                                        <td>{{ drawing.weld_count }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Pagination -->
+                       {% if drawings.paginator.num_pages > 1 %}
+<nav aria-label="Page navigation" class="mt-3">
+    <ul class="pagination justify-content-center">
+        {% if drawings.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page=1">First</a>
+            </li>
+        {% endif %}
+
+        {% for num in drawings.paginator.page_range %}
+            {% if num >= drawings.number|add:'-1' and num <= drawings.number|add:'1' %}
+                {% if drawings.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endif %}
+            {% endif %}
+        {% endfor %}
+
+        {% if drawings.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ drawings.next_page_number }}">Next</a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+                      <!-- แก้ไขส่วนปุ่ม Generate ในไฟล์เดียวกัน -->
+                      <div class="mt-3">
+                        <button type="submit" 
+                                class="btn btn-outline-success" 
+                                id="generateBtn">
+                            History Sheet
+                        </button>
+                    </div>
+                    </form>
+                {% else %}
+                    <div class="alert alert-info">
+                        No drawings found for this project.
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const radios = document.querySelectorAll('.drawing-radio');
+    const generateBtn = document.getElementById('generateBtn');
+
+    function updateBlinking() {
+        let checked = false;
+        radios.forEach(radio => {
+            if (radio.checked) checked = true;
+        });
+        if (checked) {
+            generateBtn.classList.add('blinking');
+        } else {
+            generateBtn.classList.remove('blinking');
+        }
+    }
+
+    radios.forEach(radio => {
+        radio.addEventListener('change', updateBlinking);
+    });
+
+    // เรียกครั้งแรกเผื่อมี checked อยู่แล้ว
+    updateBlinking();
+});
+</script>
+<script>
+// สำหรับแถว
+// สำหรับแถว
+document.addEventListener('DOMContentLoaded', function() {
+    const checkboxes = document.querySelectorAll('.drawing-radio');
+
+    function updateBlinkingRow() {
+        document.querySelectorAll('tr.blinking-row').forEach(tr => {
+            tr.classList.remove('blinking-row');
+        });
+        checkboxes.forEach(cb => {
+            const tr = cb.closest('tr');
+            if (cb.checked) {
+                tr.classList.add('blinking-row');
+            } else {
+                tr.classList.remove('blinking-row');
+            }
+        });
+    }
+
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            const checkedCount = Array.from(checkboxes).filter(c => c.checked).length;
+            if (checkedCount > 1) {
+                alert('อนุญาตให้เลือกได้เพียง 1 รายการเท่านั้น');
+                cb.checked = false;
+            }
+            updateBlinkingRow();
+        });
+    });
+
+    updateBlinkingRow();
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchDwg = document.getElementById('search_dwgno');
+    const searchLine = document.getElementById('search_lineno');
+    const searchBtn = document.getElementById('searchBtn');
+
+    function updateSearchBlink() {
+        if ((searchDwg && searchDwg.value.trim() !== '') || (searchLine && searchLine.value.trim() !== '')) {
+            searchBtn.classList.add('blinking');
+        } else {
+            searchBtn.classList.remove('blinking');
+        }
+    }
+
+    if (searchDwg) searchDwg.addEventListener('input', updateSearchBlink);
+    if (searchLine) searchLine.addEventListener('input', updateSearchBlink);
+
+    // เรียกครั้งแรก
+    updateSearchBlink();
+});
+</script>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}
+<!-- filepath: w:\DJ\cmsgcme\ppms\templates\ppms\historysheet_list.html -->
+{% block scripts %}
+
+{% endblock %}

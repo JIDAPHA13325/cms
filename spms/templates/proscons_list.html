@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Meet the Team{% endblock %}
+{% block content %}
+<style>
+    .proscons-container {
+        max-width: 100vw;
+        margin: 30px auto;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        padding: 32px 24px;
+        overflow-x: auto;
+    }
+    .proscons-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+    }
+    .proscons-header h2 {
+        margin: 0;
+        color: #2c3e50;
+        font-weight: 700;
+    }
+    .proscons-add-btn {
+        background: #3498db;
+        color: #fff;
+        padding: 8px 18px;
+        border: none;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 16px;
+        transition: background 0.2s;
+    }
+    .proscons-add-btn:hover {
+        background: #217dbb;
+    }
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+    table.proscons-table {
+        min-width: 900px;
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        background: #fafbfc;
+        table-layout: auto;
+    }
+    table.proscons-table th, table.proscons-table td {
+        border: 1px solid #e1e4e8;
+        padding: 10px 8px;
+        text-align: left;
+        vertical-align: top;
+        word-break: break-word;
+    }
+    table.proscons-table th {
+        background: #f0f4f8;
+        color: #34495e;
+        font-weight: 600;
+    }
+    table.proscons-table tr:nth-child(even) {
+        background: #f9f9f9;
+    }
+    .action-links a {
+        margin-right: 8px;
+        color: #2980b9;
+        text-decoration: none;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+    }
+    .action-links a:hover {
+        text-decoration: underline;
+        color: #c0392b;
+    }
+    .action-links .icon {
+        font-size: 1.1em;
+        margin-right: 4px;
+        vertical-align: middle;
+    }
+    @media (max-width: 900px) {
+        .proscons-container {
+            padding: 8px 2px;
+        }
+        table.proscons-table {
+            min-width: 600px;
+            font-size: 14px;
+        }
+        .proscons-header h2 {
+            font-size: 18px;
+        }
+    }
+    .proscons-table th:nth-child(1), .proscons-table td:nth-child(1) { width: 22%; }
+    .proscons-table th:nth-child(2), .proscons-table td:nth-child(2) { width: 22%; }
+    .proscons-table th:nth-child(3), .proscons-table td:nth-child(3) { width: 22%; }
+    .proscons-table th:nth-child(4), .proscons-table td:nth-child(4) { width: 22%; }
+    .proscons-table th:nth-child(5), .proscons-table td:nth-child(5) { width: 12%; text-align: center; }
+</style>
+<!-- Font Awesome CDN for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+
+<div class="proscons-container">
+    <div class="proscons-header">
+        <h2>Historical Overview of System Creation List</h2>
+        <a href="{% url 'proscons_create' %}" class="proscons-add-btn">+ Add Record</a>
+    </div>
+    <div class="table-responsive">
+        <table class="proscons-table">
+            <tr>
+                <th>Construction Experience Impact (CEI)</th>
+                <th>Construction Improved Present (CIP)</th>
+                <th>Project Experience Impact (PEI)</th>
+                <th>Remarks</th>
+                <th>Actions</th>
+            </tr>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.cei|linebreaksbr }}</td>
+                <td>{{ item.cip|linebreaksbr }}</td>
+                <td>{{ item.pei|linebreaksbr }}</td>
+                <td>{{ item.remarks|linebreaksbr }}</td>
+                <td class="action-links">
+                    <a href="{% url 'proscons_update' item.pk %}"><span class="icon"><i class="fa-solid fa-pen-to-square"></i></span>Edit</a>
+                    <a href="{% url 'proscons_delete' item.pk %}"><span class="icon"><i class="fa-solid fa-trash"></i></span>Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align:center; color:#888;">-- No records found --</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

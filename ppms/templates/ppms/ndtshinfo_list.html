@@ -1,0 +1,59 @@
+<!-- filepath: d:\DJ\cmsgcme\ppms\templates\ppms\ndtshinfo_list.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">NDT Shot Information</h1>
+    <a href="{% url 'ndtshinfo_create' %}" class="btn btn-primary mb-3">Add NDT Shot</a>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Drawing Number</th>
+                <th>Spool Number</th>
+                <th>Joint Number</th>
+                <th>NDT Method</th>
+                <th>NDT Result</th>
+                <th>NDT Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ndtshinfo in ndtshinfos %}
+            <tr>
+                <td>{{ ndtshinfo.id }}</td>
+                <td>{{ ndtshinfo.dwgno.dwgno }}</td>
+                <td>{{ ndtshinfo.spoolno.spoolno }}</td>
+                <td>{{ ndtshinfo.jointno.jointno }}</td>
+                <td>{{ ndtshinfo.ndt_method.ndtmethod }}</td>
+                <td>{{ ndtshinfo.ndt_result }}</td>
+                <td>{{ ndtshinfo.ndt_date }}</td>
+                <td>
+                    <a href="{% url 'ndtshinfo_update' ndtshinfo.id %}" class="btn btn-sm btn-warning">Edit</a>
+                    <a href="{% url 'ndtshinfo_delete' ndtshinfo.id %}" class="btn btn-sm btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center">No NDT Shot Information found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

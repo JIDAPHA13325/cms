@@ -1,0 +1,15 @@
+<!-- filepath: d:\DJ\cmsgcme\spms\templates\spms\materialsgrd_form.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">
+        {% if form.instance.pk %}EDIT MATERIAL GRADE INFORMATION{% else %}MATERIAL GRADE INFORMATION{% endif %}
+    </h1>
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-outline-primary">Save</button>
+        <a href="{% url 'materialsgrd_list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

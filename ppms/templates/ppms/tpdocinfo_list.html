@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% load static %}
+<style>
+.blinking {
+    animation: blinker 1.5s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0; }
+}
+</style> 
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+            <h4 class="mb-0">TEST PACKAGE DOCUMENT LIST</h4>
+            {% if selected_project %}
+                <a href="{% url 'tpdocinfo_create' %}" class="btn btn-outline-warning text-white blinking">Add TP Document</a>
+            {% endif %}
+        </div>        
+        <div class="card-body">
+            <form method="get" id="projectForm" class="mb-4">
+                <div class="row align-items-end">
+                    <div class="col-md-4">
+                        <label for="project_id">Select Project:</label>
+                        <select name="project_id" id="project_id" class="form-control" onchange="this.form.submit()">
+                            <option value="">-- Select Project --</option>
+                            {% for project in projects %}
+                                <option value="{{ project.id }}" {% if selected_project == project.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ project.pjno }} - {{ project.pjname }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </form>
+            {% if selected_project %}
+            <form method="get" class="mb-4">
+                <input type="hidden" name="project_id" value="{{ selected_project }}">
+                <div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            <label for="search_tpno">Test Package No:</label>
+            <input type="text" name="search_tpno" id="search_tpno" class="form-control" value="{{ search_tpno }}">
+        </div>
+    </div>
+    <div class="col-md-2 align-self-end">
+        <button type="submit" class="btn btn-sm btn-outline-primary">Search</button>
+        <a href="?project_id={{ selected_project }}" class="btn btn-sm btn-outline-secondary">Clear</a>
+    </div>
+</div>
+            </form>
+            {% endif %}
+            {% if tpdocs %}
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>ID</th>
+                           
+                            <th>TP No</th>
+                            <th>TP Doc File</th>
+                            <th>TP Doc Date</th>
+                            <th>Created At</th>
+                            <th>Updated At</th>
+                            <th>User</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tpdoc in tpdocs %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            
+                            <td>{{ tpdoc.tpdoc_no.tpno }}</td>
+                            <td>
+                                {% if tpdoc.tpdoc_file %}
+                                    <a href="{{ tpdoc.tpdoc_file.url }}" target="_blank">View</a>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                            <td>{{ tpdoc.tpdoc_date }}</td>
+                            <td>{{ tpdoc.created_at }}</td>
+                            <td>{{ tpdoc.updated_at }}</td>
+                            <td>{{ tpdoc.user.username }}</td>
+                            <td>
+                                <a href="{% url 'tpdocinfo_update' tpdoc.id %}" class="btn btn-outline-warning">Edit</a>
+                                <a href="{% url 'tpdocinfo_delete' tpdoc.id %}" class="btn btn-outline-danger">Delete</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if tpdocs.paginator.num_pages > 1 %}
+            <nav aria-label="Page navigation" class="mt-3">
+                <ul class="pagination justify-content-center">
+                    {% if tpdocs.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?project_id={{ selected_project }}&page=1">First</a>
+                    </li>
+                    {% endif %}
+                    {% for num in tpdocs.paginator.page_range %}
+                        {% if num >= tpdocs.number|add:'-1' and num <= tpdocs.number|add:'1' %}
+                            {% if tpdocs.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?project_id={{ selected_project }}&page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endif %}
+                    {% endfor %}
+                    {% if tpdocs.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?project_id={{ selected_project }}&page={{ tpdocs.next_page_number }}">Next</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="alert alert-info">
+                No TP documents found for this project.
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

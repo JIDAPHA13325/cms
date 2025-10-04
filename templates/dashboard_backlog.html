@@ -1,0 +1,181 @@
+<!-- filepath: d:\DJ\cmsgcme\templates\dashboard_backlog.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">NDT REQUESTED BACKLOG LIST</h1>
+
+    <!-- ฟอร์มสำหรับเลือกโครงการ -->
+    <form method="get" class="mb-4">
+        <label for="projectSelector" class="form-label">Select Project:</label>
+        <select id="projectSelector" name="project_id" class="form-select" onchange="this.form.submit()">
+            <option value="">-- Select a Project --</option>
+            {% for project in user_projects %}
+            <option value="{{ project.id }}" {% if project.id|stringformat:"s" == selected_project_id %}selected{% endif %}>
+                {{ project.pjname }}-{{ project.pjno }}
+            </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    <!-- แสดงตารางข้อมูลเฉพาะเมื่อเลือกโปรเจกต์ -->
+    {% if selected_project_id %}
+    <div class="card">
+        <div class="card-header" style="background: linear-gradient(135deg, #010416, #4019ac); color: #fff;">
+            <h5 class="mb-0">NDT BACKLOG LIST</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped">
+                    <thead class="bg-light">
+                        <tr>
+                            <th style="position:relative;">
+                                <span id="ndtno-search-label" style="cursor:pointer;">
+                                    NDT No <i class="bi bi-search"></i>
+                                </span>
+                                <div id="ndtno-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                    <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                        <input type="text" name="search_ndtno" value="{{ request.GET.search_ndtno|default:'' }}" placeholder="Search NDT No..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                        {% if request.GET.search_ndtno %}
+                                            <a href="?project_id={{ selected_project_id }}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </th>
+                            <th style="position:relative;">
+                                <span id="ndtmethod-search-label" style="cursor:pointer;">
+                                    NDT Method <i class="bi bi-search"></i>
+                                </span>
+                                <div id="ndtmethod-search-popup" style="display:none; position:absolute; top:110%; left:0; background:#fff; border:1px solid #ccc; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,0.15); padding:10px; z-index:1000; min-width:180px;">
+                                    <form method="get" style="margin:0; display:flex; gap:6px; align-items:center;">
+                                        <input type="text" name="search_ndtmethod" value="{{ request.GET.search_ndtmethod|default:'' }}" placeholder="Search NDT Method..." style="width:120px; font-size:13px; padding:2px 6px; border-radius:4px; border:1px solid #ccc;">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" style="padding:2px 8px; font-size:13px;">🔍</button>
+                                        {% if request.GET.search_ndtmethod %}
+                                            <a href="?project_id={{ selected_project_id }}" class="btn btn-sm btn-outline-danger" style="padding:2px 8px; font-size:13px;">✖</a>
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </th>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // NDT No search popup
+        var label1 = document.getElementById('ndtno-search-label');
+        var popup1 = document.getElementById('ndtno-search-popup');
+        if(label1 && popup1) {
+            label1.addEventListener('click', function(e) {
+                popup1.style.display = popup1.style.display === 'block' ? 'none' : 'block';
+                if (popup1.style.display === 'block') {
+                    popup1.querySelector('input').focus();
+                }
+                e.stopPropagation();
+            });
+            document.addEventListener('click', function(e) {
+                if (!popup1.contains(e.target) && e.target !== label1) {
+                    popup1.style.display = 'none';
+                }
+            });
+        }
+        // NDT Method search popup
+        var label2 = document.getElementById('ndtmethod-search-label');
+        var popup2 = document.getElementById('ndtmethod-search-popup');
+        if(label2 && popup2) {
+            label2.addEventListener('click', function(e) {
+                popup2.style.display = popup2.style.display === 'block' ? 'none' : 'block';
+                if (popup2.style.display === 'block') {
+                    popup2.querySelector('input').focus();
+                }
+                e.stopPropagation();
+            });
+            document.addEventListener('click', function(e) {
+                if (!popup2.contains(e.target) && e.target !== label2) {
+                    popup2.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody> 
+                        {% for item in page_obj %}
+                        <tr>
+                            <td>{{ item.ndt_no }}</td>
+                            <td>{{ item.ndt_method.ndtmethod }}</td>
+                            <td>{{ item.ndt_result }}</td>
+                            <td class="{% if item.ndt_date and item.ndt_date|date:'Y-m-d' < today_minus_2_days|date:'Y-m-d' %}text-danger blink{% endif %}">
+                                {{ item.ndt_date }}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">No data available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ page_obj.previous_page_number }}" aria-label="Previous">
+                    <span aria-hidden="true">&laquo;</span>
+                </a>
+            </li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?project_id={{ selected_project_id }}&page={{ page_obj.next_page_number }}" aria-label="Next">
+                    <span aria-hidden="true">&raquo;</span>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% else %}
+    <p class="text-center">Please select a project to view data.</p>
+    {% endif %}
+</div>
+<style>
+    .blink {
+        animation: blinker 1s linear infinite;
+    }
+
+    @keyframes blinker {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    .text-danger {
+        color: red;
+    }
+</style>
+<style>
+.pagination .page-link {
+    background: linear-gradient(135deg, #010416, #4019ac);
+    color: #fff;
+    border: none;
+    margin: 0 2px;
+}
+.pagination .page-link:hover, .pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, #4019ac, #010416);
+    color: #ffdd57;
+}
+.pagination .page-item.active .page-link {
+    font-weight: bold;
+    border-radius: 0.25rem;
+}
+</style>
+{% endblock %}

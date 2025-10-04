@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+{% load static %} 
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<div class="container mt-5">
+    <h1 class="mb-4 text-center">
+        {% if form.instance.pk %}EDIT TEST PACK STATUS{% else %}ADD TEST PACK STATUS{% endif %}
+    </h1>
+   
+    <form method="POST" enctype="multipart/form-data" id="tpstsinfo-form" class="card p-4 shadow-sm">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+            {% for error in form.non_field_errors %}
+                {{ error }}
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% for field in form.visible_fields %}
+        <div class="mb-3">
+            <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% if field.errors %}
+                <div class="text-danger small">{{ field.errors|striptags }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-outline-primary btn-sm" id="saveBtn">Save</button>
+            <a href="{% url 'tpstsinfo_list' %}?project_id={{ selected_project_id }}" class="btn btn-outline-secondary btn-sm">Cancel</a>
+        </div>
+    </form>
+</div>
+<style>
+.blinking {
+    animation: blinker 1s linear infinite;
+}
+@keyframes blinker {
+    50% { opacity: 0.3; }
+}
+</style>
+<script>
+$(document).ready(function () {
+    // Enable select2 for tpno field (change to your field name if needed)
+    $('#id_tpno').select2({
+        width: '100%',
+        placeholder: 'Select Test Pack No or type to search.'
+    });
+
+    // When TP No changes, fetch project info
+    $('#id_tpno').on('change', function () {
+        const tpnoId = $(this).val();
+        if (tpnoId) {
+            $.ajax({
+                url: "{% url 'get_project_by_tpno' %}", // คุณต้องสร้าง view นี้
+                data: { tpno_id: tpnoId },
+                success: function (data) {
+                    $('#project-pjno').text(data.pjno || '');
+                    $('#project-pjname').text(data.pjname || '');
+                },
+                error: function () {
+                    $('#project-pjno').text('');
+                    $('#project-pjname').text('');
+                }
+            });
+        } else {
+            $('#project-pjno').text('');
+            $('#project-pjname').text('');
+        }
+    });
+
+    // Blinking save button if all fields are filled
+    function checkAllFilled() {
+        const tpno = $('#id_tpno').val();
+        const tpsts = $('#id_tpsts').val();
+        // เพิ่ม field อื่นๆ ตามต้องการ
+        if (tpno && tpsts) {
+            $('#saveBtn').addClass('blinking');
+        } else {
+            $('#saveBtn').removeClass('blinking');
+        }
+    }
+    checkAllFilled();
+    $('#id_tpno, #id_tpsts').on('input change', checkAllFilled);
+});
+</script>
+{% endblock %}

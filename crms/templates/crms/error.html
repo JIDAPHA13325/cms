@@ -1,0 +1,11 @@
+<!-- filepath: d:\DJ\cmsgcme\crms\templates\crms\error.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="alert alert-danger text-center">
+        <h4>Error</h4>
+        <p>{{ message }}</p>
+        <a href="{% url 'crinfo_list' %}" class="btn btn-primary">Back to List</a>
+    </div>
+</div>
+{% endblock %}

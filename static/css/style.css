@@ -1,0 +1,10 @@
+.blinking {
+    animation: blinkingEffect 1s infinite;
+    color: #2412be !important;  /* Force black text color */
+}
+
+@keyframes blinkingEffect {
+    50% {
+        opacity: 0;
+    }
+}

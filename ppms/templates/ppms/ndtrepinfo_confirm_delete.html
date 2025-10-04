@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container" style="max-width: 500px; margin: 60px auto; padding: 32px; background: #fff; border-radius: 12px; box-shadow: 0 2px 16px rgba(0,0,0,0.08);">
+    <div class="text-center">
+        <svg width="48" height="48" fill="none" viewBox="0 0 24 24" style="margin-bottom:16px;">
+            <circle cx="12" cy="12" r="12" fill="#ffeaea"/>
+            <path d="M9 9l6 6M15 9l-6 6" stroke="#e74c3c" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <h2 style="color:#e74c3c; margin-bottom:18px;">Confirm Delete</h2>
+        <p style="font-size:1.1rem; margin-bottom:28px;">
+            Are you sure you want to delete<br>
+            <span style="font-weight:bold; color:#333;">NDT Report "{{ ndtrepinfo.report_no }}"</span>?
+        </p>
+        <form method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger" style="min-width:120px;">Yes, Delete</button>
+        </form>
+        <a href="{% url 'ndtrepinfo_list' %}" class="btn btn-sm btn-outline-secondary" style="min-width:120px; margin-left:12px;">Cancel</a>
+    </div>
+</div>
+{% endblock %}
